@@ -1,11 +1,11 @@
 ---
-description: "Convierte diagramas Mermaid del sitio a PlantUML con flechas rectangulares, genera el PNG y lo inserta en el HTML sin zoom, abriéndose en otra pestaña."
+description: "Convierte diagramas Mermaid del sitio a PlantUML con flechas rectangulares, genera el SVG y lo inserta en el HTML sin zoom, abriéndose en otra pestaña."
 agent: arquitecto-soluciones-azure
 tools: [read, edit, search, execute]
 argument-hint: "Opcional: código Mermaid, o archivo y diagrama, p. ej. 'sitio/despliegue.html D2'. Vacío = todos los diagramas Mermaid pendientes del sitio"
 ---
 
-# Diagramas PlantUML — de Mermaid a PNG
+# Diagramas PlantUML — de Mermaid a SVG
 
 Recibes en `${input}` (opcional):
 - código **Mermaid** pegado, o
@@ -16,7 +16,7 @@ cuáles convertir antes de modificar nada.
 
 ## Regla principal: no perder información
 
-Antes de escribir el `.puml`, haz un inventario del Mermaid original y confirma al final que todo quedó en el PNG:
+Antes de escribir el `.puml`, haz un inventario del Mermaid original y confirma al final que todo quedó en el SVG:
 - cada **nodo** con su texto completo (incluidas las líneas en cursiva `<i>…</i>` y los saltos `<br/>`);
 - cada **subgraph/agrupación** con su título y los nodos que contiene;
 - cada **flecha** con su etiqueta, dirección y estilo (`-->` continua, `-.->` punteada, `==>` gruesa);
@@ -55,7 +55,7 @@ Reglas de traducción:
 - No pongas `title`: la página ya tiene el encabezado del diagrama.
 - No menciones tecnologías que no estén en el Mermaid original (p. ej. Bicep).
 
-## 2. Generar el PNG
+## 2. Generar el SVG
 
 Requisitos: Java y Graphviz (`winget install --id Graphviz.Graphviz -e`; el `dot.exe` queda en `C:\Program Files\Graphviz\bin`). El `plantuml.jar` está en la extensión de VS Code (`%USERPROFILE%\.vscode\extensions\jebbs.plantuml-*\plantuml.jar`).
 
@@ -63,11 +63,11 @@ Requisitos: Java y Graphviz (`winget install --id Graphviz.Graphviz -e`; el `dot
 $env:GRAPHVIZ_DOT = "C:\Program Files\Graphviz\bin\dot.exe"
 $j = (Get-ChildItem "$env:USERPROFILE\.vscode\extensions\jebbs.plantuml-*\plantuml.jar" | Select-Object -Last 1).FullName
 New-Item -ItemType Directory -Force sitio\img | Out-Null
-java "-Dfile.encoding=UTF-8" -jar $j -charset UTF-8 -tpng "-Sdpi=150" -o ..\sitio\img diagramas\<archivo>.puml
-Move-Item -Force sitio\img\<Id_Diagrama>.png sitio\img\<archivo>.png
+java "-Dfile.encoding=UTF-8" -jar $j -charset UTF-8 -tsvg -o ..\sitio\img diagramas\<archivo>.puml
+Move-Item -Force sitio\img\<Id_Diagrama>.svg sitio\img\<archivo>.svg
 ```
 
-El PNG se llama igual que el `.puml`. Abre el PNG, comprueba que no falta nada del inventario y que ninguna etiqueta se pisa.
+El SVG se llama igual que el `.puml`. Abre el SVG, comprueba que no falta nada del inventario y que ninguna etiqueta se pisa.
 
 ## 3. Insertar en el HTML
 
@@ -75,8 +75,8 @@ Reemplaza el `<figure class="diagram-card">` completo del diagrama (toolbar, vie
 
 ```html
 <figure class="diagram-card diagram-static">
-  <a href="img/<archivo>.png" target="_blank" rel="noopener" title="Abrir en otra pestaña">
-    <img src="img/<archivo>.png" alt="<Id y título del diagrama>">
+  <a href="img/<archivo>.svg" target="_blank" rel="noopener" title="Abrir en otra pestaña">
+    <img src="img/<archivo>.svg" alt="<Id y título del diagrama>">
   </a>
   <figcaption>Clic en la imagen para abrirla en otra pestaña y ampliarla con el zoom del navegador.</figcaption>
 </figure>

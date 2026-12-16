@@ -17,6 +17,7 @@
       <button class="nav-group-label" type="button">Negocio <span class="caret">▾</span></button>
       <div class="nav-dropdown">
         <a href="brief.html">Brief</a>
+        <a href="linea-de-tiempo.html">Línea de tiempo</a>
         <a href="requisitos.html">Requisitos</a>
         <a href="vision.html">Visión</a>
         <a href="metodologia.html">Metodología</a>
@@ -76,95 +77,11 @@
       El gateway telemático del camión (TCU) se trata como una <strong>frontera</strong> —análoga a
       un puerto de arquitectura hexagonal— entre el vehículo y la plataforma en la nube.
     </p>
-    <figure class="diagram-card">
-      <div class="diagram-toolbar">
-        <button data-zoom="in">+</button><button data-zoom="out">−</button><button data-zoom="reset">⟲</button><button data-action="fullscreen" title="Pantalla completa">⛶</button>
-        <span class="hint">Rueda del mouse = zoom · arrastrar = mover</span>
-      </div>
-      <div class="diagram-viewport"><div class="diagram-pan"><div class="mermaid">
-flowchart LR
-    subgraph ACTORS["Personas"]
-        direction TB
-        CON(["Conductor&lt;br/&gt;&lt;i&gt;Presiona el botón de pánico&lt;/i&gt;"])
-        PRO(["Prospecto&lt;br/&gt;&lt;i&gt;Contrata el servicio online&lt;/i&gt;"])
-        CLI(["Usuario del cliente&lt;br/&gt;&lt;i&gt;Admin · Visualización · Compra y aprobación&lt;/i&gt;"])
-        OPE(["Operador de la central&lt;br/&gt;&lt;i&gt;Supervisa y coordina incidentes&lt;/i&gt;"])
-        MGR(["Manager CCS&lt;br/&gt;&lt;i&gt;Aprueba contratos de más de 50 vehículos&lt;/i&gt;"])
-        TEC(["Técnico instalador&lt;br/&gt;&lt;i&gt;Instala y activa dispositivos&lt;/i&gt;"])
-    end
-
-    TCU["Gateway telemático del camión&lt;br/&gt;&lt;i&gt;Sensores · GPS · 2 cámaras · botón de pánico&lt;/i&gt;"]
-
-    CCS[["&lt;b&gt;Plataforma CCS&lt;/b&gt;&lt;br/&gt;Central de monitoreo y emergencias ·&lt;br/&gt;Ventas digitales · Plan Plus"]]
-
-    subgraph EMERG_EXT["Emergencia"]
-        direction TB
-        AUT["Autoridades&lt;br/&gt;&lt;i&gt;Policía · Tránsito&lt;/i&gt;"]
-        SOC["Organismos de socorro&lt;br/&gt;&lt;i&gt;Ambulancias · Bomberos&lt;/i&gt;"]
-        OWN["Propietario / contactos&lt;br/&gt;&lt;i&gt;Reciben notificaciones&lt;/i&gt;"]
-    end
-
-    subgraph ORIG_EXT["Originación y firma"]
-        direction TB
-        KYC["Proveedor KYC / biometría"]
-        RSK["Centrales de riesgo&lt;br/&gt;e ingresos"]
-        FIR["Proveedor de&lt;br/&gt;firma electrónica"]
-    end
-
-    subgraph FIN_EXT["Pagos y facturación"]
-        direction TB
-        PAY["Pasarela de pagos&lt;br/&gt;PSE · tarjetas"]
-        DIAN["Proveedor tecnológico de&lt;br/&gt;facturación electrónica → DIAN"]
-        ERP["ERP / contabilidad CCS"]
-    end
-
-    subgraph COMMS_EXT["Comunicaciones y mapas"]
-        direction TB
-        COM["Proveedores de comunicaciones&lt;br/&gt;SMS · voz · email · push"]
-        TEL["Operadores de red&lt;br/&gt;celular / satelital"]
-        MAP["Servicio de mapas&lt;br/&gt;y geocodificación"]
-    end
-
-    CON -->|Pánico| TCU
-    TCU -->|Telemetría, eventos, clips de video&lt;br/&gt;vía red celular| TEL
-    TEL --> CCS
-    CCS -->|Comandos, configuración,&lt;br/&gt;solicitud de video| TCU
-
-    PRO -->|Solicita, firma y paga&lt;br/&gt;app / portal| CCS
-    CLI -->|Consulta estadísticas, configura alertas,&lt;br/&gt;usuarios, paga facturas| CCS
-    OPE -->|Gestiona incidentes| CCS
-    MGR -->|Aprueba y firma contratos| CCS
-    TEC -->|Activa dispositivos| CCS
-
-    CCS -->|Alerta de emergencia&lt;br/&gt;API o voz/SMS| AUT
-    CCS -->|Solicitud de asistencia| SOC
-    CCS -->|Notificaciones según preferencias| OWN
-
-    CCS -->|Verifica identidad| KYC
-    CCS -->|Consulta score e ingresos| RSK
-    CCS -->|Firma de contratos| FIR
-
-    CCS -->|Cobros y recaudo| PAY
-    CCS -->|Emite facturas| DIAN
-    CCS -->|Asientos, cartera| ERP
-
-    CCS -->|Envía mensajes| COM
-    CCS -->|Mapas, rutas, geocercas| MAP
-
-    classDef person fill:#08427b,color:#fff,stroke:#052e56
-    classDef system fill:#c0392b,color:#fff,stroke:#7b241c,stroke-width:3px
-    classDef device fill:#7d3c98,color:#fff,stroke:#4a235a
-    classDef ext fill:#7f8c8d,color:#fff,stroke:#4d5656
-    class CON,PRO,CLI,OPE,MGR,TEC person
-    class CCS system
-    class TCU device
-    class AUT,SOC,OWN,KYC,RSK,FIR,PAY,DIAN,COM,TEL,MAP,ERP ext
-    style ACTORS fill:#eef3fb,stroke:#c7d6ea,stroke-width:1px
-    style EMERG_EXT fill:#fdecea,stroke:#f1b0a8,stroke-width:1px
-    style ORIG_EXT fill:#f4ecf7,stroke:#d7bde2,stroke-width:1px
-    style FIN_EXT fill:#eafaf1,stroke:#aed6c4,stroke-width:1px
-    style COMMS_EXT fill:#f2f3f4,stroke:#d5d8dc,stroke-width:1px
-      </div></div></div>
+    <figure class="diagram-card diagram-static">
+      <a href="img/c4-l1-contexto.svg" target="_blank" rel="noopener" title="Abrir en otra pestaña">
+        <img src="img/c4-l1-contexto.svg" alt="C4 Nivel 1: contexto del sistema de la Plataforma CCS">
+      </a>
+      <figcaption>Clic en la imagen para abrirla en otra pestaña y ampliarla con el zoom del navegador.</figcaption>
     </figure>
     <div class="callout">
       El TCU se modela como frontera de confianza: todo lo que entra se valida (X.509 + payload),

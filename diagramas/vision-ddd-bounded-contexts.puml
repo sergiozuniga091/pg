@@ -1,0 +1,52 @@
+@startuml DDD_Bounded_Contexts
+
+skinparam shadowing false
+skinparam defaultFontName Segoe UI
+skinparam nodeBackgroundColor #F5F9FF
+skinparam ArrowColor #333333
+skinparam linetype ortho
+skinparam nodesep 110
+skinparam ranksep 140
+skinparam rectangleBackgroundColor #FFFFFF
+skinparam rectangleBorderColor #888888
+skinparam rectangleBorderStyle dashed
+skinparam ComponentFontColor #FFFFFF
+skinparam ComponentFontSize 18
+skinparam ComponentFontStyle bold
+skinparam padding 8
+
+left to right direction
+
+component "Telemetría y\nestado de flota" as TEL #c0392b
+component "Detección de\neventos" as DET #c0392b
+component "Central de\nemergencias" as EMG #c0392b
+component "Evidencias\ny video" as EVI #c0392b
+component "Analítica\nde flota" as ANA #c0392b
+component "Notificaciones y\npreferencias" as NOT #e67e22
+component "Ventas y\noriginación" as VEN #e67e22
+component "Dispositivos e\ninstalaciones" as DSP #e67e22
+component "Cuentas, usuarios\ny roles" as CTA #e67e22
+component "Suscripciones,\nfacturación y pagos" as FAC #e67e22
+
+TEL --> DET : TelemetryReceived
+TEL --> ANA : TelemetryReceived
+TEL ..> EMG : PanicButtonPressed\ncarril prioritario
+DET --> EMG : AnomalyDetected
+DET --> NOT : AlertRaised
+EMG --> NOT : IncidentOpened\nActionRequested
+EMG --> EVI : EvidenceRequested
+VEN --> CTA : ContractSigned
+VEN --> FAC : ContractSigned
+VEN --> DSP : InstallationScheduled
+DSP --> TEL : DeviceActivated
+DSP --> FAC : DeviceActivated
+CTA --> NOT : UserRoleChanged
+FAC --> NOT : InvoiceIssued\nPaymentReceived
+FAC --> CTA : SubscriptionChanged
+
+legend bottom left
+  <size:10><back:#c0392b>   </back> Contexto core   <back:#e67e22>   </back> Contexto de soporte
+  <size:10>Línea punteada = carril prioritario (PanicButtonPressed)
+endlegend
+
+@enduml

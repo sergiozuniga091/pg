@@ -1,17 +1,13 @@
 @startuml D3_Plano_datos
 
-left to right direction
+top to bottom direction
 skinparam shadowing false
 skinparam defaultFontName Segoe UI
 skinparam nodeBackgroundColor #F5F9FF
 skinparam ArrowColor #333333
 skinparam linetype ortho
-skinparam nodesep 20
-skinparam ranksep 35
-skinparam componentFontSize 12
-skinparam databaseFontSize 12
-skinparam queueFontSize 12
-skinparam padding 2
+skinparam nodesep 50
+skinparam ranksep 45
 
 node "East US 2 · Primaria" as PRI {
   queue "Event Hubs Standard\n//32 particiones, auto-inflate//" as EH
@@ -24,9 +20,9 @@ node "East US 2 · Primaria" as PRI {
   component "Servicios de negocio\n//Container Apps tras APIM//" as NEG
   EH --> ASA
   EH --> FST
-  FST --> RED
   EH --> ADX
   EH --> ADL
+  FST --> RED
   ADX --> SQL
   NEG --> SQL
 }
@@ -34,9 +30,9 @@ node "East US 2 · Primaria" as PRI {
 node "Central US · Secundaria" as SEC {
   database "Backup geo-redundante\nde Azure SQL" as BKP
   component "Resto de componentes por IaC\n//se despliega al conmutar//" as IAC
+  BKP ..> IAC : Restauración
 }
 
-SQL ..> BKP : Backups\ngeo-redundantes
-BKP ..> IAC : Restauración
+SQL ...> BKP : Backups geo-redundantes
 
 @enduml

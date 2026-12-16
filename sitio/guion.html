@@ -17,6 +17,7 @@
       <button class="nav-group-label" type="button">Negocio <span class="caret">▾</span></button>
       <div class="nav-dropdown">
         <a href="brief.html">Brief</a>
+        <a href="linea-de-tiempo.html">Línea de tiempo</a>
         <a href="requisitos.html">Requisitos</a>
         <a href="vision.html">Visión</a>
         <a href="metodologia.html">Metodología</a>
@@ -73,7 +74,7 @@
   <div class="section-inner">
     <p class="section-lead">
       <strong>Hilo conductor:</strong> «una emergencia nunca compite con nada». Todo lo que se explica después (carril de emergencia, decisiones, calidad, roadmap)
-      vuelve a esa idea. La presentación está en <a href="presentacion.html">presentacion.html</a> (31 diapositivas más un apéndice de 15); la fuente editable es
+      vuelve a esa idea. La presentación está en <a href="presentacion.html">presentacion.html</a> (30 diapositivas más un apéndice de 10); la fuente editable es
       <a href="presentacion.marp.md">presentacion.marp.md</a> y las notas del orador viajan dentro de ella.
     </p>
     <div class="callout">
@@ -88,59 +89,59 @@
         <tbody>
           <tr>
             <td>0-4</td>
-            <td><strong>1 · Método, contexto y problema</strong></td>
+            <td><strong>1 · Contexto y problema</strong></td>
             <td>CCS ya tiene la señal del camión; hoy solo la usa para alertar. El reto es atender emergencias en segundos, vender sin oficinas y monetizar el dato.</td>
-            <td>1-5</td>
-            <td>Abrir con la línea de tiempo del método (diapositiva 3, 1 min) y presentar el ejercicio como evaluación: los ADRs están <em>Propuestos</em> y nada está implementado. Separar lo que dice el brief de lo que es supuesto (S-01, S-02, C-01). No entrar en tecnología todavía.</td>
+            <td>1-4</td>
+            <td>Presentar el ejercicio como evaluación: los ADRs están <em>Propuestos</em> y nada está implementado. Separar lo que dice el brief de lo que es supuesto (S-01, S-02, C-01). No entrar en tecnología todavía.</td>
           </tr>
           <tr>
             <td>4-8</td>
             <td><strong>2 · Visión y capacidades</strong></td>
             <td>Tres frentes (emergencias, venta digital, Plan Plus) se apoyan en un mismo núcleo. Cada decisión técnica responde a uno de cinco drivers de negocio.</td>
-            <td>6-9</td>
-            <td>Diapositiva 7 es la del CEO: drivers y KPI. En la 9, destacar P1 (la emergencia primero), P4 (comprar lo commodity) y P8 (diseñar para fallar).</td>
+            <td>5-8</td>
+            <td>Diapositiva 6 es la del CEO: drivers y KPI. En la 8, destacar P1 (la emergencia primero), P4 (comprar lo commodity) y P8 (diseñar para fallar).</td>
           </tr>
           <tr>
             <td>8-18</td>
             <td><strong>3 · Arquitectura C4</strong></td>
             <td>El carril de emergencia está separado de la telemetría y no depende de un único canal; el playbook empieza en ≈ 1,5 s frente al objetivo de 3 s.</td>
-            <td>10-14</td>
-            <td>Recorrer L1 (10) y L2 (11) siguiendo la línea gruesa del pánico. En la 12 anticipar «¿por qué no solo IoT Hub?». La 13 es el presupuesto de latencia (diseño, no medición). La 14 es opcional.</td>
+            <td>9-13</td>
+            <td>Recorrer L1 (9) y L2 (10) siguiendo la línea gruesa del pánico. En la 11 anticipar «¿por qué no solo IoT Hub?». La 12 es el presupuesto de latencia (diseño, no medición). La 13 es opcional.</td>
           </tr>
           <tr>
             <td>18-28</td>
             <td><strong>4 · Decisiones y trade-offs</strong></td>
             <td>Catorce ADRs, todos propuestos. Se construye lo diferenciador y se compra lo commodity; el dato se separa en tres niveles y el video se queda a bordo.</td>
-            <td>15-21</td>
-            <td>15 y 16: dimensionamiento y datos (ADR-002, 004, 007). 17: video (ADR-008). 18: venta y Plan Plus como reutilización de la plataforma. 19: mapa de los 14 ADRs. 20: trade-off ADR-005/006 y la razón de no usar AKS. 21: build vs buy (ADR-011, 014).</td>
+            <td>14-20</td>
+            <td>14 y 15: dimensionamiento y datos (ADR-002, 004, 007). 16: video (ADR-008). 17: venta y Plan Plus como reutilización de la plataforma. 18: mapa de los 14 ADRs. 19: trade-off ADR-005/006 y la razón de no usar AKS. 20: build vs buy (ADR-011, 014).</td>
           </tr>
           <tr>
             <td>28-35</td>
             <td><strong>5 · Calidad, resiliencia y DR</strong></td>
             <td>La disponibilidad se define por recorrido, no como un número global; hay DR regional con warm standby y los riesgos abiertos se muestran sin ocultarlos.</td>
-            <td>22-26</td>
-            <td>22: árbol de utilidad (los cuatro escenarios que dominan). 23: despliegue en dos regiones. 24: ser franco con el 99,89 % de una región y con el RPO de Azure SQL. 25: Ley 1581 y trámite ante la SIC. 26: costo como viabilidad, no cotización.</td>
+            <td>21-25</td>
+            <td>21: árbol de utilidad (los cuatro escenarios que dominan). 22: despliegue en dos regiones. 23: ser franco con el 99,89 % de una región y con el RPO de Azure SQL. 24: Ley 1581 y trámite ante la SIC. 25: costo como viabilidad, no cotización.</td>
           </tr>
           <tr>
             <td>35-38</td>
             <td><strong>6 · Roadmap</strong></td>
             <td>Emergencias primero; venta digital y Plan Plus después; escala al final. Cada fase termina con criterios medibles.</td>
-            <td>27-29</td>
-            <td>Decir que las fechas son ilustrativas (S-18) y el equipo orden de magnitud (S-19). En la 29 mostrar que cada riesgo ya tiene mitigación.</td>
+            <td>26-28</td>
+            <td>Decir que las fechas son ilustrativas (S-18) y el equipo orden de magnitud (S-19). En la 28 mostrar que cada riesgo ya tiene mitigación.</td>
           </tr>
           <tr>
             <td>38-40</td>
             <td><strong>7 · Cierre</strong></td>
             <td>Tres ideas y tres solicitudes: aprobar C4 L1/L2, validar supuestos de flota y región, arrancar F0 y F1 con piloto en modo sombra.</td>
-            <td>30</td>
+            <td>29</td>
             <td>Repetir las tres ideas, pedir las tres decisiones y no abrir temas nuevos.</td>
           </tr>
           <tr>
             <td>40-50</td>
             <td><strong>8 · Preguntas y respuestas</strong></td>
             <td>Responder con la cifra, el ADR y el supuesto que la sostiene; reconocer lo que sigue en <code>[Validar]</code>.</td>
-            <td>31 + apéndice 32-47</td>
-            <td>Respuestas preparadas en las diapositivas A13 y A14 (45 y 46). Usar el apéndice A1-A12 solo si la pregunta lo pide.</td>
+            <td>30 + apéndice 32-41</td>
+            <td>Respuestas preparadas en las diapositivas A8 y A9 (39 y 40). Usar el apéndice A1-A7 solo si la pregunta lo pide.</td>
           </tr>
         </tbody>
       </table>
@@ -166,9 +167,9 @@
       <table>
         <thead><tr><th>Situación</th><th>Qué se recorta</th><th>Tiempo que se recupera</th></tr></thead>
         <tbody>
-          <tr><td>Se pierden hasta 3 minutos</td><td>Omitir la diapositiva 14 (pánico degradado, flujo 1B) y resumir el video (17) en una frase</td><td>≈ 3 min</td></tr>
-          <tr><td>Se pierden hasta 5 minutos</td><td>Lo anterior más la diapositiva 18 (venta y Plan Plus), que se cubre con la 21</td><td>≈ 5 min</td></tr>
-          <tr><td>Se pierden hasta 8 minutos</td><td>Lo anterior más fusionar las diapositivas 15 y 16 en una sola explicación oral y pasar de la 28 a la 30</td><td>≈ 8 min</td></tr>
+          <tr><td>Se pierden hasta 3 minutos</td><td>Omitir la diapositiva 13 (pánico degradado, flujo 1B) y resumir el video (16) en una frase</td><td>≈ 3 min</td></tr>
+          <tr><td>Se pierden hasta 5 minutos</td><td>Lo anterior más la diapositiva 17 (venta y Plan Plus), que se cubre con la 20</td><td>≈ 5 min</td></tr>
+          <tr><td>Se pierden hasta 8 minutos</td><td>Lo anterior más fusionar las diapositivas 14 y 15 en una sola explicación oral y pasar de la 27 a la 29</td><td>≈ 8 min</td></tr>
           <tr><td>Falla la proyección</td><td>Seguir con esta página y los PDF/HTML de <a href="c4.html">C4</a>, <a href="adrs.html">ADRs</a> y <a href="roadmap.html">roadmap</a>; el hilo es el mismo</td><td>—</td></tr>
           <tr><td>El jurado interrumpe en un bloque</td><td>Responder y volver al hilo con la frase de transición; las preguntas largas pasan al bloque 8</td><td>Se absorbe con los 10 minutos finales</td></tr>
           <tr><td>Sobra tiempo</td><td>Mostrar las diapositivas A4-A6 (planos de despliegue y failover) o la A7 (originación)</td><td>—</td></tr>

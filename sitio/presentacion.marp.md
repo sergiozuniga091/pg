@@ -38,12 +38,6 @@ style: |
   .big { font-size: 2.1em; font-weight: 800; color: #ff3b5c; line-height: 1; }
   .note { font-size: 0.72em; color: #5a6472; }
   img { display: block; margin: 0 auto; }
-  .tl { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px 18px; margin-top: 6px; }
-  .tl .st { border-top: 4px solid #0b1f3a; padding-top: 6px; font-size: 0.7em; line-height: 1.25; }
-  .tl .st.hi { border-top-color: #ff3b5c; }
-  .tl .n { display: inline-block; width: 1.5em; height: 1.5em; line-height: 1.5em; text-align: center; border-radius: 50%; background: #ff3b5c; color: #ffffff; font-weight: 700; margin-right: 6px; }
-  .tl b { color: #0b1f3a; }
-  .tl .out { display: block; margin-top: 4px; color: #5a6472; }
 ---
 
 <!-- _class: lead -->
@@ -79,32 +73,7 @@ Aclaro que es un ejercicio de evaluación: los ADRs están en estado Propuesto y
 
 <!--
 Min 1. Recorro la agenda en 20 segundos. Pido al jurado que interrumpa si algo no queda claro.
-Plan B: si el tiempo aprieta, se omiten las diapositivas 14, 17 y 18 (ver guion).
--->
-
----
-
-# Construimos la solución en ocho etapas, y cada una se valida contra la anterior
-
-<div class="tl">
-<div class="st"><span class="n">1</span><b>Brief y supuestos</b><span class="out">13 requerimientos (R-xx), restricciones (C-xx), supuestos (S-xx) y sizing</span></div>
-<div class="st"><span class="n">2</span><b>Calidad</b><span class="out">Atributos QA-xx y árbol de utilidad (ATAM-lite): 14 escenarios priorizados</span></div>
-<div class="st"><span class="n">3</span><b>Visión de negocio</b><span class="out">TOGAF fases A y B: drivers, capacidades, contextos de dominio y principios P1-P10</span></div>
-<div class="st"><span class="n">4</span><b>Arquitectura C4</b><span class="out">Nivel 1 (contexto) y nivel 2 (contenedores): el checkpoint de aprobación</span></div>
-<div class="st hi"><span class="n">5</span><b>Decisiones (ADR)</b><span class="out">14 ADRs con alternativas, trade-offs y consecuencias; todos Propuestos</span></div>
-<div class="st"><span class="n">6</span><b>Vistas dinámicas</b><span class="out">arc42, 8 diagramas de secuencia con presupuesto de latencia y 3 planos de despliegue</span></div>
-<div class="st"><span class="n">7</span><b>Entrega</b><span class="out">Roadmap en tres olas, guion de 50 minutos y esta presentación</span></div>
-<div class="st hi"><span class="n">8</span><b>Trazabilidad</b><span class="out">Matriz R-xx → QA-xx → ADR → componente y banco de preguntas de defensa</span></div>
-</div>
-
-<br>
-
-**Cómo trabajé:** cinco marcos complementarios (TOGAF, C4, arc42, ATAM-lite y ADRs), **sin inventar datos**: lo que el brief no dice es un supuesto declarado y lo que no pude verificar queda como `[Validar]`. En cada etapa corregí incoherencias entre cifras, componentes y decisiones.
-
-<!--
-Min 1-2. Metodología, antes del contenido. Mensaje: el diseño no salió de una sola pasada; cada etapa parte de la anterior y se contrasta con ella. Las etapas 5 y 8 (rosa) son las que más pesan para defender el diseño: las decisiones y la trazabilidad hacia el brief.
-Tres ejemplos de la validación cruzada: se rehízo el dimensionamiento al separar señal de mensaje (S-01, S-03, S-15), se alineó el brief con requisitos y sitio (cinco errores de fondo corregidos) y se retiraron referencias a documentos intermedios.
-Cuidado con el nombre: aquí «etapas» son las del ejercicio de diseño; las «fases F0-F5» del roadmap son las de implementación.
+Plan B: si el tiempo aprieta, se omiten las diapositivas 13, 16 y 17 (ver guion).
 -->
 
 ---
@@ -121,7 +90,7 @@ Cuidado con el nombre: aquí «etapas» son las del ejercicio de diseño; las «
 **Consecuencia:** el tiempo de respuesta depende de las personas, la venta depende de una oficina y el dato no genera ingresos recurrentes.
 
 <!--
-Min 2-3. Fuente: brief §2. Uso solo lo que dice el enunciado. Lo que no dice (tamaño de flota, hardware, frecuencia) lo declaro en la siguiente diapositiva como supuestos.
+Min 1-2,5. Fuente: brief §2. Uso solo lo que dice el enunciado. Lo que no dice (tamaño de flota, hardware, frecuencia) lo declaro en la siguiente diapositiva como supuestos.
 -->
 
 ---
@@ -156,7 +125,7 @@ Estadísticas, alertas, facturas, pagos, usuarios y roles
 **Supuestos que declaramos:** flota de **20.000 camiones** a 3 años (S-01) · Azure por capacidad del equipo, no por requisito (C-01) · el hardware del gateway lo definimos en S-02.
 
 <!--
-Min 3-4. Dejo claro qué es del brief y qué es supuesto. El jurado de arquitectura valora que los supuestos estén visibles y se puedan cambiar sin rediseñar.
+Min 2,5-4. Dejo claro qué es del brief y qué es supuesto. El jurado de arquitectura valora que los supuestos estén visibles y se puedan cambiar sin rediseñar.
 -->
 
 ---

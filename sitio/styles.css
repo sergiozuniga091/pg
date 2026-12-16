@@ -270,9 +270,22 @@ footer.site-footer {
 }
 footer.site-footer a { color: #fff; }
 
+/* ---------- Línea de tiempo ---------- */
+.timeline { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem 1.6rem; margin: 1.6rem 0; padding: 0; list-style: none; }
+.timeline li { border-top: 5px solid var(--navy); padding-top: .8rem; }
+.timeline li.key { border-top-color: var(--accent); }
+.timeline .step { display: inline-flex; align-items: center; justify-content: center; width: 2.1rem; height: 2.1rem; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 700; font-size: 1.05rem; margin-right: .5rem; }
+.timeline h4 { display: inline; font-size: 1.3rem; color: var(--navy); }
+.timeline p.show { font-weight: 600; color: var(--navy); font-size: 1rem; }
+.timeline p { margin-top: .6rem; font-size: 1.1rem; line-height: 1.45; color: var(--text-muted); }
+
 /* ---------- Responsive ---------- */
 @media (max-width: 860px) {
   .cards-grid, .cards-grid.cols-4 { grid-template-columns: 1fr; }
+  .timeline { grid-template-columns: 1fr; }
+}
+@media (min-width: 861px) and (max-width: 1080px) {
+  .timeline { grid-template-columns: repeat(2, 1fr); }
 }
 @media (min-width: 861px) and (max-width: 1080px) {
   .cards-grid.cols-4 { grid-template-columns: repeat(2, 1fr); }

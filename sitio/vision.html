@@ -17,6 +17,7 @@
       <button class="nav-group-label active" type="button">Negocio <span class="caret">▾</span></button>
       <div class="nav-dropdown">
         <a href="brief.html">Brief</a>
+        <a href="linea-de-tiempo.html">Línea de tiempo</a>
         <a href="requisitos.html">Requisitos</a>
         <a href="vision.html" class="active">Visión</a>
         <a href="metodologia.html">Metodología</a>
@@ -277,46 +278,11 @@ flowchart LR
 
     <h3 class="subsection-title" id="ddd">Mapa de contextos de dominio (DDD)</h3>
     <p class="section-lead">10 bounded contexts derivados del mapa de capacidades, con un carril prioritario punteado para <code>PanicButtonPressed</code>.</p>
-    <figure class="diagram-card">
-      <div class="diagram-toolbar">
-        <button data-zoom="in">+</button><button data-zoom="out">−</button><button data-zoom="reset">⟲</button><button data-action="fullscreen" title="Pantalla completa">⛶</button>
-        <span class="hint">Rueda del mouse = zoom · arrastrar = mover</span>
-      </div>
-      <div class="diagram-viewport"><div class="diagram-pan"><div class="mermaid">
-      %%{init: {"flowchart": {"curve": "linear"}}}%%
-flowchart LR
-    TEL[Telemetría y&lt;br/&gt;estado de flota]
-    DET[Detección de&lt;br/&gt;eventos]
-    EMG[Central de&lt;br/&gt;emergencias]
-    EVI[Evidencias&lt;br/&gt;y video]
-    ANA[Analítica&lt;br/&gt;de flota]
-    NOT[Notificaciones y&lt;br/&gt;preferencias]
-    VEN[Ventas y&lt;br/&gt;originación]
-    DSP[Dispositivos e&lt;br/&gt;instalaciones]
-    CTA[Cuentas, usuarios&lt;br/&gt;y roles]
-    FAC[Suscripciones,&lt;br/&gt;facturación y pagos]
-
-    TEL -- TelemetryReceived --> DET
-    TEL -- TelemetryReceived --> ANA
-    TEL -. PanicButtonPressed&lt;br/&gt;carril prioritario .-> EMG
-    DET -- AnomalyDetected --> EMG
-    DET -- AlertRaised --> NOT
-    EMG -- IncidentOpened&lt;br/&gt;ActionRequested --> NOT
-    EMG -- EvidenceRequested --> EVI
-    VEN -- ContractSigned --> CTA
-    VEN -- ContractSigned --> FAC
-    VEN -- InstallationScheduled --> DSP
-    DSP -- DeviceActivated --> TEL
-    DSP -- DeviceActivated --> FAC
-    CTA -- UserRoleChanged --> NOT
-    FAC -- InvoiceIssued&lt;br/&gt;PaymentReceived --> NOT
-    FAC -- SubscriptionChanged --> CTA
-
-    classDef core fill:#c0392b,color:#fff
-    classDef sup fill:#e67e22,color:#fff
-    class TEL,DET,EMG,EVI,ANA core
-    class NOT,VEN,DSP,CTA,FAC sup
-      </div></div></div>
+    <figure class="diagram-card diagram-static">
+      <a href="img/vision-ddd-bounded-contexts.svg" target="_blank" rel="noopener" title="Abrir en otra pestaña">
+        <img src="img/vision-ddd-bounded-contexts.svg" alt="Mapa de contextos de dominio (DDD): 10 bounded contexts y sus eventos">
+      </a>
+      <figcaption>Clic en la imagen para abrirla en otra pestaña y ampliarla con el zoom del navegador.</figcaption>
     </figure>
 
     <div class="table-wrap">
