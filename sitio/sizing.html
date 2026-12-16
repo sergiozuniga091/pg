@@ -147,7 +147,7 @@
             <table>
               <thead><tr><th>Componente</th><th>Dimensionamiento</th><th>USD/mes aprox.</th><th>Decisión</th></tr></thead>
               <tbody>
-                <tr><td>IoT Hub + DPS</td><td>2 unidades S3 en la región primaria; hub de la región secundaria en tier bajo, que se escala al conmutar</td><td>≈ 5.000</td><td><a href="adrs.html#adr-002">ADR-002</a> · <a href="adrs.html#adr-012">ADR-012</a></td></tr>
+                <tr><td>IoT Hub + DPS</td><td>2 unidades S3 en la región primaria (1 durante el piloto de F1); hub de la región secundaria en tier bajo, que se escala al conmutar</td><td>≈ 5.000</td><td><a href="adrs.html#adr-002">ADR-002</a> · <a href="adrs.html#adr-012">ADR-012</a></td></tr>
                 <tr><td>Event Hubs Standard + Capture</td><td>10-20 TU con auto-inflate, 32 particiones, Capture a ADLS</td><td>≈ 1.000-1.500</td><td><a href="adrs.html#adr-004">ADR-004</a></td></tr>
                 <tr><td>Stream Analytics</td><td>Reglas de primer nivel (geocercas, umbrales, detenciones)</td><td>≈ 500-1.000</td><td><a href="adrs.html#adr-004">ADR-004</a></td></tr>
                 <tr><td>Service Bus Premium</td><td>1 unidad de mensajería por región, geo-replicación síncrona</td><td>≈ 1.400</td><td><a href="adrs.html#adr-003">ADR-003</a> · <a href="adrs.html#adr-012">ADR-012</a></td></tr>
@@ -155,12 +155,12 @@
                 <tr><td>Cosmos DB</td><td>Incidentes, estado de playbooks y dispositivos; 2 regiones, Strong, una región de escritura</td><td>≈ 800-1.500</td><td><a href="adrs.html#adr-007">ADR-007</a> · <a href="adrs.html#adr-012">ADR-012</a></td></tr>
                 <tr><td>Azure Managed Redis</td><td>Estado "último conocido" de 20.000 camiones</td><td>≈ 300-600</td><td><a href="adrs.html#adr-007">ADR-007</a></td></tr>
                 <tr><td>Azure Data Explorer</td><td>Clúster pequeño con hot cache de 30-90 días; el histórico de 13 meses en caché fría</td><td>≈ 4.000-7.000</td><td><a href="adrs.html#adr-007">ADR-007</a></td></tr>
-                <tr><td>Azure SQL</td><td>Agregados del Plan Plus, venta, cuentas y suscripciones</td><td>≈ 800-1.500</td><td><a href="adrs.html#adr-007">ADR-007</a> · <a href="adrs.html#adr-013">ADR-013</a></td></tr>
+                <tr><td>Azure SQL</td><td>Agregados del Plan Plus, venta, cuentas y suscripciones; base primaria + réplica secundaria del failover group</td><td>≈ 1.600-3.000</td><td><a href="adrs.html#adr-007">ADR-007</a> · <a href="adrs.html#adr-012">ADR-012</a> · <a href="adrs.html#adr-013">ADR-013</a></td></tr>
                 <tr><td>ADLS (telemetría y clips)</td><td>≈ 7 TB de telemetría comprimida en 13 meses + clips <span class="tag tag-sup">Supuesto</span> 1 evento/camión/día × 15 MB y 90 días de retención (≈ 27 TB)</td><td>≈ 600-1.200</td><td><a href="adrs.html#adr-008">ADR-008</a></td></tr>
                 <tr><td>Borde y seguridad</td><td>Front Door, API Management, Key Vault, Entra External ID (las primeras 50.000 MAU son gratuitas)</td><td>≈ 1.000-1.500</td><td><a href="adrs.html#adr-009">ADR-009</a></td></tr>
                 <tr><td>Observabilidad</td><td>Log Analytics y Application Insights con muestreo; el costo sube con el volumen de logs</td><td>≈ 1.000-3.000</td><td>—</td></tr>
-                <tr><td><strong>Total nube</strong></td><td>20.000 camiones, pico de diseño de 10.000 msg/s, 2 regiones</td><td><strong>≈ 19.000-30.000</strong></td><td></td></tr>
-                <tr><td><strong>Por camión</strong></td><td>Total ÷ 20.000</td><td><strong>≈ 1-1,5 USD/camión/mes</strong></td><td></td></tr>
+                <tr><td><strong>Total nube</strong></td><td>20.000 camiones, pico de diseño de 10.000 msg/s, 2 regiones</td>                <td><strong>≈ 20.000-31.000</strong></td><td></td></tr>
+                                <tr><td><strong>Por camión</strong></td><td>Total ÷ 20.000</td><td><strong>≈ 1-1,6 USD/camión/mes</strong></td><td></td></tr>
               </tbody>
             </table>
           </div>
@@ -176,7 +176,7 @@
         <tbody>
           <tr id="RS-01"><td>RS-01</td><td>Una reconexión masiva tras una caída regional de la red celular dispara el pico por encima de 10.000 msg/s</td><td><a class="ref" href="requisitos.html#R-03">R-03</a></td><td><em>Jitter</em> y <em>backoff</em> en el firmware; la telemetría acumulada se marca como <code>replay</code> y va por una ruta de baja prioridad</td></tr>
           <tr id="RS-02"><td>RS-02</td><td>El <em>traffic shaping</em> de IoT Hub agrega latencia a las emergencias</td><td><a class="ref" href="requisitos.html#R-01">R-01</a></td><td>Carril prioritario (<a href="adrs.html#adr-003">ADR-003</a>): canal directo mTLS a la Intake API que no pasa por IoT Hub, ruta <code>priority=critical</code> como segundo canal y SMS de respaldo</td></tr>
-          <tr id="RS-03"><td>RS-03</td><td>El costo fijo de IoT Hub S3 y Service Bus Premium pesa con una flota pequeña al inicio</td><td><a class="ref" href="requisitos.html#S-01">S-01</a></td><td>Arrancar con IoT Hub S2 y escalar a S3 al superar ~1.000 msg/s sostenidos; Event Hubs Standard con auto-inflate desde pocas TU (<a href="#costos">Costos</a>)</td></tr>
+          <tr id="RS-03"><td>RS-03</td><td>El costo fijo de IoT Hub S3 y Service Bus Premium pesa con una flota pequeña al inicio</td><td><a class="ref" href="requisitos.html#S-01">S-01</a></td><td>Arrancar con 1 unidad de IoT Hub S3 en el piloto de F1 y pasar a 2 al salir del piloto (S2 se descarta: harían falta ~42 unidades para 5.000 msg/s); Event Hubs Standard con auto-inflate desde pocas TU (<a href="#costos">Costos</a>)</td></tr>
           <tr id="RS-04"><td>RS-04</td><td>Las cifras de RU y de compresión son estimadas</td><td><a class="ref" href="requisitos.html#R-03">R-03</a> <a class="ref" href="requisitos.html#R-09">R-09</a></td><td>Prueba de carga (simulador de dispositivos) en la primera ola, antes de comprometer reservas de capacidad</td></tr>
         </tbody>
       </table>

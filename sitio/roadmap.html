@@ -166,7 +166,7 @@ gantt
             <td>27-36</td>
             <td>Flota de 20.000 camiones, reservas de capacidad tras la prueba de carga, FinOps por camión, app multiplataforma si hay evidencia de uso, y evaluación de Fabric RTI y AKS.</td>
             <td>F2 · F4 · resultados de la prueba de carga (RS-04)</td>
-            <td>QA-08: crecimiento por unidades, sin rediseño. QA-13: costo por camión por mes visible y dentro de ≈ 1-1,5 USD. Pico de diseño de 10.000 msg/s probado.</td>
+            <td>QA-08: crecimiento por unidades, sin rediseño. QA-13: costo por camión por mes visible y dentro de ≈ 1-1,6 USD. Pico de diseño de 10.000 msg/s probado.</td>
           </tr>
         </tbody>
       </table>
@@ -201,7 +201,7 @@ gantt
       <table>
         <thead><tr><th>Evolución</th><th>Condición que la dispara</th><th>Origen</th></tr></thead>
         <tbody>
-          <tr><td>IoT Hub de S2 a S3</td><td>Más de ~1.000 msg/s sostenidos (≈ 10.000 camiones con 1 mensaje cada 10 s)</td><td>RS-03, S-03</td></tr>
+          <tr><td>IoT Hub de 1 a 2 unidades S3</td><td>Fin del piloto en modo sombra, antes de entrar en producción, o más de ~3.000 msg/s sostenidos (la mitad de la capacidad de 1 unidad)</td><td>RS-03, S-03</td></tr>
           <tr><td>Reservas de capacidad de 1 a 3 años</td><td>Solo después de la prueba de carga y con el costo base estable</td><td>RS-04, Sizing</td></tr>
           <tr><td>Fabric Real-Time Intelligence</td><td>La analítica avanzada del Plan Plus supera lo que dan ADX y las vistas materializadas, o se necesita exploración libre por parte de los clientes</td><td>ADR-004, ADR-013</td></tr>
           <tr><td>AKS en lugar de Container Apps</td><td>La escala o el control de red exigen más que Container Apps</td><td>ADR-006</td></tr>
@@ -238,7 +238,7 @@ gantt
     <h3 class="subsection-title" id="costos">Costo estimado por fase</h3>
     <div class="callout">
       El anexo de <a href="sizing.html#costos">Sizing</a> solo cotiza la plataforma a escala plena (20.000 camiones, 2 regiones):
-      <strong>≈ 19.000-30.000 USD/mes, o ≈ 1-1,5 USD por camión al mes</strong>, a precio de lista y sin reservas <code>[Validar con Azure Pricing Calculator]</code>.
+      <strong>≈ 20.000-31.000 USD/mes, o ≈ 1-1,6 USD por camión al mes</strong>, a precio de lista y sin reservas <code>[Validar con Azure Pricing Calculator]</code>.
       Por eso la tabla muestra qué componentes se activan en cada fase y su referencia a escala plena. El costo real de cada fase es menor y depende de la flota
       conectada en ese momento; no se inventa una cifra por fase.
     </div>
@@ -247,11 +247,11 @@ gantt
         <thead><tr><th>Fase</th><th>Componentes que se activan</th><th>Referencia a escala plena (USD/mes, Sizing)</th><th>Costo en la fase</th></tr></thead>
         <tbody>
           <tr><td>F0</td><td>Borde y seguridad, observabilidad base</td><td>Borde 1.000-1.500 · Observabilidad 1.000-3.000</td><td><code>[Validar]</code> bajo, sin flota</td></tr>
-          <tr><td>F1</td><td>IoT Hub (S2 al inicio), Event Hubs, Service Bus Premium, Container Apps, Cosmos DB, Redis</td><td>IoT Hub S3 ≈ 5.000 · Event Hubs 1.000-1.500 · Service Bus ≈ 1.400 · Container Apps 2.500-4.500 · Cosmos 800-1.500 · Redis 300-600</td><td><code>[Validar]</code> el costo fijo de Service Bus Premium pesa con flota pequeña (RS-03)</td></tr>
+          <tr><td>F1</td><td>IoT Hub S3 (1 unidad durante el piloto), Event Hubs, Service Bus Premium, Container Apps, Cosmos DB, Redis</td><td>IoT Hub S3 ≈ 5.000 (2 unidades) · Event Hubs 1.000-1.500 · Service Bus ≈ 1.400 · Container Apps 2.500-4.500 · Cosmos 800-1.500 · Redis 300-600</td><td><code>[Validar]</code> el costo fijo de IoT Hub S3 y Service Bus Premium pesa con flota pequeña (RS-03)</td></tr>
           <tr><td>F2</td><td>Stream Analytics, ADX, ADLS, región secundaria</td><td>Stream Analytics 500-1.000 · ADX 4.000-7.000 · ADLS 600-1.200</td><td><code>[Validar]</code> ADX es el mayor ítem individual del anexo</td></tr>
-          <tr><td>F3</td><td>Azure SQL, servicios de negocio, adaptadores a proveedores</td><td>Azure SQL 800-1.500 · proveedores por transacción (no incluidos en el anexo)</td><td><code>[Validar]</code> tarifas de KYC, firma, DIAN y pasarela</td></tr>
+          <tr><td>F3</td><td>Azure SQL, servicios de negocio, adaptadores a proveedores</td><td>Azure SQL 1.600-3.000 (con la réplica del failover group) · proveedores por transacción (no incluidos en el anexo)</td><td><code>[Validar]</code> tarifas de KYC, firma, DIAN y pasarela</td></tr>
           <tr><td>F4</td><td>Agregados del Plan Plus, Power BI Embedded</td><td>Incluido en Azure SQL y ADX · licencias de Power BI Embedded no incluidas</td><td><code>[Validar]</code></td></tr>
-          <tr><td>F5</td><td>Escala a 20.000 camiones, reservas</td><td>Total ≈ 19.000-30.000 · ≈ 1-1,5 USD/camión/mes</td><td>Las reservas bajan el costo fijo, solo tras RS-04</td></tr>
+          <tr><td>F5</td><td>Escala a 20.000 camiones, reservas</td><td>Total ≈ 20.000-31.000 · ≈ 1-1,6 USD/camión/mes</td><td>Las reservas bajan el costo fijo, solo tras RS-04</td></tr>
         </tbody>
       </table>
     </div>
@@ -268,7 +268,7 @@ gantt
           <tr><td>Cifras de RU y compresión estimadas</td><td>Costo y capacidad mal calculados</td><td>Prueba de carga en F1 antes de comprometer reservas</td><td>RS-04</td></tr>
           <tr><td>Sin agregador SMS con cobertura en Colombia, y sin API única de autoridades</td><td>Respaldo del pánico y notificación incompletos</td><td>Elegir proveedor en F0, voz automatizada y escalamiento a operador</td><td>S-09</td></tr>
           <tr><td>Transferencia internacional de datos personales a Estados Unidos</td><td>Riesgo regulatorio ante la SIC</td><td>Gestionar el trámite en F0, valorar una región alterna si no procede</td><td>S-12, C-02</td></tr>
-          <tr><td>RPO de Azure SQL de 15 min no se cumple con geo-restore</td><td>Plan Plus y venta con RPO mayor</td><td>Failover group o geo-replicación activa si negocio lo exige <code>[Validar]</code></td><td>Despliegue, ADR-012</td></tr>
+          <tr><td>El failover group de Azure SQL duplica el cómputo de SQL</td><td>Costo de F3 mayor que el previsto</td><td>Dimensionar la réplica secundaria con la carga real de venta y Plan Plus; mismo SKU que la primaria para poder conmutar <code>[Validar]</code></td><td>Despliegue, ADR-012</td></tr>
           <tr><td>DR nativo de Durable Task Scheduler en preview</td><td>Reanudación de incidentes en vuelo</td><td>Scheduler propio en la secundaria y reinicio desde el Incident Service</td><td>ADR-005</td></tr>
           <tr><td>Dependencia de proveedores (KYC, riesgo, firma, DIAN, pasarela)</td><td>Retrasos y costo por transacción</td><td>Adaptadores desacoplados, un segundo proveedor identificado para los críticos</td><td>ADR-011, ADR-014</td></tr>
           <tr><td>Adopción de los playbooks por los operadores de la central</td><td>El valor de F1 no se materializa</td><td>Modo sombra, capacitación y operador siempre en el ciclo de decisión</td><td>S-08</td></tr>

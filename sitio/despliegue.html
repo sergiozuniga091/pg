@@ -75,7 +75,7 @@
     <p class="section-lead">
       Se usan <strong>East US 2</strong> (primaria) y <strong>Central US</strong> (secundaria), un par de regiones oficial de Azure
       (<a href="requisitos.html">S-12</a>). La estrategia es <em>warm standby</em> por carriles, según el
-      <a href="adrs.html">ADR-012</a>: el carril de emergencias tiene RPO 0 y el resto se restaura por backups e IaC.
+      <a href="adrs.html">ADR-012</a>: el carril de emergencias tiene RPO 0, Azure SQL usa failover group (RPO 15 min) y el resto se despliega por IaC.
     </p>
       <h3 class="subsection-title">D1 · Vista global</h3>
     <figure class="diagram-card diagram-static">
@@ -120,12 +120,12 @@
         </thead>
         <tbody>
           <tr><td>Emergency Intake API</td><td>Container Apps (mTLS, ≥ 2 réplicas)</td><td>Zone-redundant</td><td>Activa en ambas, tras Traffic Manager</td><td>ADR-003, ADR-012</td></tr>
-          <tr><td>Service Bus Premium (emergencias)</td><td>Premium, DLQ</td><td>Zone-redundant</td><td>Geo-Replication síncrona. Promoción manual por runbook (RTO 5–15 min <code>[Validar]</code>)</td><td>ADR-012</td></tr>
+          <tr><td>Service Bus Premium (emergencias)</td><td>Premium, DLQ</td><td>Zone-redundant</td><td>Geo-Replication síncrona. Promoción decidida por el SRE de guardia (alerta por umbrales) y ejecutada por runbook automatizado (RTO 5–15 min <code>[Validar]</code>)</td><td>ADR-012</td></tr>
           <tr><td>Cola de contingencia de la Intake secundaria</td><td>Azure Storage Queue</td><td>No aplica (solo existe en la secundaria)</td><td>Retiene el pánico mientras Service Bus se promueve y luego se drena <code>[Validar]</code></td><td>ADR-012</td></tr>
           <tr><td>Dispatcher, Incident Service y Orquestador</td><td>Container Apps (≥ 2 réplicas en zonas distintas)</td><td>Zone-redundant</td><td>Réplicas mínimas siempre encendidas</td><td>ADR-005, ADR-012</td></tr>
           <tr><td>Durable Task Scheduler</td><td>Por región <code>[Validar SKU]</code></td><td>Zonal según SKU <code>[Validar]</code></td><td>Scheduler propio. Reanudación desde Cosmos con idempotencia</td><td>ADR-005</td></tr>
           <tr><td>Cosmos DB (incidentes)</td><td>Una región de escritura, consistencia Strong</td><td>Zone-redundant</td><td>Réplica regional, RPO 0</td><td>ADR-012</td></tr>
-          <tr><td>IoT Hub</td><td>S3 × 2 unidades (uno por región)</td><td>Zona de disponibilidad de la región</td><td>Hub propio. Los TCU se re-aprovisionan vía DPS</td><td>ADR-003, ADR-012</td></tr>
+          <tr><td>IoT Hub</td><td>Primaria: S3 × 2 unidades (1 durante el piloto de F1). Secundaria: tier bajo, se escala a S3 al conmutar</td><td>Zona de disponibilidad de la región</td><td>Hub propio. Los TCU se re-aprovisionan vía DPS</td><td>ADR-002, ADR-012</td></tr>
           <tr><td>Device Provisioning Service</td><td>Estándar (global)</td><td>Servicio global</td><td>Apunta a los dos IoT Hubs</td><td>ADR-012</td></tr>
           <tr><td>SignalR Service</td><td>Premium <code>[Validar]</code></td><td>Zone-redundant</td><td>Instancia propia por región</td><td>ADR-005</td></tr>
           <tr><td>Event Hubs</td><td>Standard, 32 particiones, auto-inflate 10–20 TU</td><td>Zone-redundant</td><td>Sin réplica activa. Se despliega por IaC <code>[Validar]</code></td><td>ADR-004, ADR-007</td></tr>
@@ -133,7 +133,7 @@
           <tr><td>Azure Managed Redis</td><td>Según sizing</td><td>Zone-redundant</td><td>Se reconstruye desde la telemetría entrante</td><td>ADR-007</td></tr>
           <tr><td>Azure Data Explorer</td><td>Según sizing</td><td>Zone-redundant</td><td>Por IaC. Histórico en ADLS</td><td>ADR-007</td></tr>
           <tr><td>ADLS Gen2 (Capture, evidencias)</td><td>Blob con inmutabilidad</td><td>ZRS</td><td>GRS para evidencias y archivo <code>[Validar]</code></td><td>ADR-007, ADR-008</td></tr>
-          <tr><td>Azure SQL (venta y Plan Plus)</td><td>Según sizing</td><td>Zone-redundant</td><td>Backups geo-redundantes e IaC. Objetivo RPO 15 min y RTO 4 h <code>[Validar]</code></td><td>ADR-012</td></tr>
+          <tr><td>Azure SQL (venta y Plan Plus)</td><td>Según sizing</td><td>Zone-redundant</td><td>Failover group con réplica secundaria legible en Central US e IaC. RPO 15 min (típico en segundos) y RTO 4 h <code>[Validar]</code></td><td>ADR-012</td></tr>
           <tr><td>Servicios de negocio</td><td>Container Apps tras API Management</td><td>Zone-redundant</td><td>Por IaC en la secundaria</td><td>ADR-011, ADR-014</td></tr>
           <tr><td>Front Door + WAF</td><td>Premium <code>[Validar]</code></td><td>Servicio global</td><td>Origen alterno hacia la secundaria</td><td>ADR-012</td></tr>
           <tr><td>Entra External ID y Entra ID</td><td>—</td><td>Servicio global</td><td>Sin acción. El RBAC de los recursos va en el IaC</td><td>ADR-009</td></tr>
@@ -142,9 +142,10 @@
     </div>
 
     <div class="callout">
-      <strong>Riesgo a validar: RPO de Azure SQL.</strong> El ADR-012 declara RPO 15 min con backups geo-redundantes. La documentación de
-      Microsoft indica que el <em>geo-restore</em> tiene un RPO típico de hasta 1 h y un tiempo de recuperación que puede ser de horas según el
-      tamaño. Para cumplir 15 min haría falta <em>failover group</em> o geo-replicación activa <code>[Validar]</code>.
+      <strong>Decisión tomada: RPO de Azure SQL con failover group.</strong> El <em>geo-restore</em> desde backups geo-redundantes tiene un RPO
+      típico de hasta 1 h y una recuperación que puede tardar horas según el tamaño, así que no cumple el objetivo de 15 min. El ADR-012 adopta
+      un <em>failover group</em> (geo-replicación activa asíncrona, RPO típico de segundos) con la réplica secundaria en Central US. Queda por
+      validar el SKU y el costo de la réplica, que duplica el cómputo de SQL <code>[Validar]</code>.
     </div>
     <div class="callout">
       <strong>Otros puntos a validar.</strong> Private Link de Front Door hacia API Management. Plan de capacidad de las Container Apps en la

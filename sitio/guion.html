@@ -120,7 +120,7 @@
             <td><strong>5 · Calidad, resiliencia y DR</strong></td>
             <td>La disponibilidad se define por recorrido, no como un número global; hay DR regional con warm standby y los riesgos abiertos se muestran sin ocultarlos.</td>
             <td>21-25</td>
-            <td>21: árbol de utilidad (los cuatro escenarios que dominan). 22: despliegue en dos regiones. 23: ser franco con el 99,89 % de una región y con el RPO de Azure SQL. 24: Ley 1581 y trámite ante la SIC. 25: costo como viabilidad, no cotización.</td>
+            <td>21: árbol de utilidad (los cuatro escenarios que dominan). 22: despliegue en dos regiones. 23: ser franco con el 99,89 % de una región y explicar que el RPO de 15 min de Azure SQL se cumple con failover group, a cambio de duplicar su cómputo. 24: Ley 1581 y trámite ante la SIC. 25: costo como viabilidad, no cotización.</td>
           </tr>
           <tr>
             <td>35-38</td>
@@ -182,7 +182,7 @@
       <li><strong>¿Por qué no solo IoT Hub para el pánico?</strong> No garantiza latencia máxima y aplica <em>traffic shaping</em> sobre el umbral (RS-02); el pánico va directo a la Intake API (<a href="adrs.html#adr-003">ADR-003</a>).</li>
       <li><strong>¿Por qué no AKS?</strong> Container Apps cubre la escala con menos operación; AKS es la evolución si la escala o la red lo exigen (<a href="adrs.html#adr-006">ADR-006</a>).</li>
       <li><strong>¿Qué pasa si cae una región?</strong> Failover por runbook, RPO 0 y RTO de 5 a 15 min en emergencias <code>[Validar en simulacro]</code> (<a href="adrs.html#adr-012">ADR-012</a>).</li>
-      <li><strong>¿Cuánto cuesta?</strong> ≈ 19.000-30.000 USD/mes a 20.000 camiones, sin proveedores por transacción ni equipo <code>[Validar]</code> (<a href="sizing.html">sizing</a>).</li>
+      <li><strong>¿Cuánto cuesta?</strong> ≈ 20.000-31.000 USD/mes a 20.000 camiones, sin proveedores por transacción ni equipo <code>[Validar]</code> (<a href="sizing.html">sizing</a>).</li>
       <li><strong>¿Cuál es el supuesto más sensible?</strong> Tamaño de flota (<a href="requisitos.html#S-01">S-01</a>) y región (<a href="requisitos.html#S-12">S-12</a>): cambian costo y regulación, no el diseño.</li>
     </ul>
 

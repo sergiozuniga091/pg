@@ -167,13 +167,13 @@
             </tbody>
           </table></div>
           <h4>Decisión</h4>
-          <p><strong>Azure IoT Hub, tier S3, 2 unidades</strong> (12.000 envíos/s ≥ 10.000 de diseño), con <strong>DPS</strong> para identidad X.509 y enrutamiento por propiedad de mensaje           (<code>priority=critical</code> vs. telemetría normal). Con S2 harían falta ~84 unidades: posible, pero más costoso y pesado de operar que 2×S3. El perfil MQTT v5 queda descartado para producción por estar en preview.</p>
+          <p><strong>Azure IoT Hub, tier S3, 2 unidades</strong> (12.000 envíos/s ≥ 10.000 de diseño), con <strong>DPS</strong> para identidad X.509 y enrutamiento por propiedad de mensaje           (<code>priority=critical</code> vs. telemetría normal). Con S2 harían falta ~84 unidades: posible, pero más costoso y pesado de operar que 2×S3. El tier S3 se usa desde F1: el piloto arranca con <strong>1 unidad S3</strong> (6.000 envíos/s, suficiente para la prueba de 5.000 msg/s de QA-02) y se pasa a 2 unidades al salir del piloto, sin interrupción (RS-03). El perfil MQTT v5 queda descartado para producción por estar en preview.</p>
                     <p><strong>Nota crítica:</strong> IoT Hub no garantiza latencia máxima y agregar unidades no la mejora; ante sobrecarga aplica traffic shaping, y una ruta de mensajes no saca el pánico del hub: entra por el mismo recurso que la telemetría. Por eso el <strong>canal primario del pánico no pasa por IoT Hub</strong>: va por HTTPS con mTLS directo a la Emergency Intake API, y la ruta <code>priority=critical</code> de IoT Hub queda como camino secundario (ver ADR-003).</p>
           <h4>Consecuencias</h4>
           <p><strong>Positivas:</strong></p>
           <ul><li>DPS resuelve el aprovisionamiento seguro de 20.000+ dispositivos sin credenciales compartidas; la misma CA X.509 autentica al TCU ante la Emergency Intake API.</li><li>El enrutamiento por propiedad lleva <code>priority=critical</code> a Service Bus como camino redundante del pánico, sin mezclarlo con el procesamiento de telemetría.</li></ul>
           <p><strong>Negativas / deuda aceptada:</strong></p>
-          <ul><li>Sin SLA de latencia garantizado por IoT Hub.</li><li>2 unidades S3 con costo fijo independiente del uso real en flota pequeña.</li></ul>
+          <ul><li>Sin SLA de latencia garantizado por IoT Hub.</li><li>Costo fijo de S3 independiente del uso real en flota pequeña; se mitiga arrancando con 1 unidad en el piloto (RS-03).</li></ul>
           <p><strong>Riesgos:</strong> reconexión masiva tras caída regional puede superar 10.000 msg/s → jitter/backoff en firmware + límite de 6.000 conexiones nuevas/s por unidad S3.</p>
           <p><strong>Ruta de evolución:</strong> reevaluar MQTT v5 cuando salga de preview con SLA productivo.</p>
           <h4>Validación</h4>
@@ -551,23 +551,23 @@
             <thead><tr><th>Componente</th><th>Mecanismo en la región secundaria</th><th>RPO / RTO</th></tr></thead>
             <tbody>
               <tr><td>Emergency Intake API</td><td>Desplegada y activa en ambas regiones detrás de <strong>Traffic Manager</strong> (health checks); el TCU no cambia de URL</td><td>— / segundos</td></tr>
-              <tr><td>Cola de emergencias</td><td><strong>Service Bus Geo-Replication síncrona</strong>; promoción automatizada por el runbook (planificada o forzada)</td><td>0 / 5-15 min <code>[Validar en simulacro]</code></td></tr>
+              <tr><td>Cola de emergencias</td><td><strong>Service Bus Geo-Replication síncrona</strong>; promoción decidida por el SRE de guardia ante una alerta por umbrales y ejecutada por el runbook automatizado (planificada o forzada)</td><td>0 / 5-15 min <code>[Validar en simulacro]</code></td></tr>
               <tr><td>Ingreso durante la promoción</td><td>La réplica de Service Bus no admite lectura ni escritura hasta promoverse, así que la Intake secundaria guarda cada pánico en una <strong>cola de contingencia local</strong> (Azure Storage Queue en la región secundaria) y la <strong>drena hacia Service Bus tras la promoción</strong>, deduplicando por <code>eventId</code> <code>[Validar]</code></td><td>0 / mientras dura la promoción</td></tr>
               <tr><td>Incidentes</td><td><strong>Cosmos DB</strong> con una sola región de escritura y consistencia <strong>Strong</strong> (RPO 0 ante caída regional), a costa de más latencia de escritura</td><td>0 / minutos</td></tr>
               <tr><td>Dispositivos</td><td><strong>DPS con dos IoT Hubs</strong> (uno por región); los TCU se re-aprovisionan en el secundario en vez de esperar el failover de IoT Hub</td><td>Telemetría: se aceptan minutos de pérdida</td></tr>
               <tr><td>Orquestador / despachador</td><td>Container Apps con réplicas mínimas en la secundaria; los incidentes en vuelo se reanudan desde Cosmos</td><td>— / minutos</td></tr>
-              <tr><td>Venta y Plan Plus</td><td>Backups geo-redundantes de Azure SQL y redespliegue por IaC</td><td>15 min / 4 h</td></tr>
+              <tr><td>Venta y Plan Plus</td><td>Azure SQL con <strong>failover group</strong> (geo-replicación activa asíncrona hacia Central US) y redespliegue por IaC de los servicios; el geo-restore (RPO de hasta 1 h) no alcanza el objetivo</td><td>15 min (típico en segundos) / 4 h <code>[Validar]</code></td></tr>
             </tbody>
           </table></div>
           <p>Durante la conmutación el pánico sigue entrando por la Intake secundaria (canal HTTPS y webhook del SMS de respaldo, ADR-003), que lo retiene en la cola de contingencia hasta que Service Bus se promueve, y la central tiene una <strong>línea de guardia</strong> telefónica. Se documenta y ensaya un runbook de conmutación. Activo-activo queda como ruta de evolución.</p>
           <h4>Consecuencias</h4>
           <p><strong>Positivas:</strong> cumple el SLO por recorrido (QA-03) a costo menor que activo-activo; no depende del failover de IoT Hub (de 10 min a 2 h) para recibir emergencias.</p>
-          <p><strong>Negativas:</strong> la replicación síncrona de Service Bus agrega latencia entre regiones a cada envío y depende de que ambas regiones estén sanas (si la secundaria cae, el runbook pasa a asíncrono); Strong en Cosmos agrega latencia de escritura; costo de mantener recursos replicados.</p>
-          <p><strong>Riesgo:</strong> nadie decide a tiempo el failover → promoción automatizada con umbrales y un responsable de guardia, ensayada en simulacros. Asignaciones RBAC no se replican automáticamente → incluirlas en el IaC de la región secundaria.</p>
+          <p><strong>Negativas:</strong> la replicación síncrona de Service Bus agrega latencia entre regiones a cada envío y depende de que ambas regiones estén sanas (si la secundaria cae, el runbook pasa a asíncrono);           Strong en Cosmos agrega latencia de escritura; costo de mantener recursos replicados, incluida la réplica secundaria de Azure SQL del failover group, que duplica el cómputo de SQL <code>[Validar]</code>.</p>
+                    <p><strong>Riesgo:</strong> nadie decide a tiempo el failover → alerta automática por umbrales a un SRE de guardia con autoridad para decidir, y ejecución automatizada por el runbook, ensayada en simulacros. Asignaciones RBAC no se replican automáticamente → incluirlas en el IaC de la región secundaria.</p>
           <h4>Validación</h4>
           <p>Simulacro de failover (game day): declarar indisponible la región primaria, ejecutar el runbook y medir el tiempo real de recuperación del recorrido de emergencia (5-15 min) y la pérdida de datos real (0 pánicos/incidentes perdidos).</p>
           <h4>Referencias</h4>
-          <ul><li>Microsoft Learn — Disaster recovery plan for multi-region deployments (active-passive warm standby)</li><li>Microsoft Learn — Service Bus Geo-Replication</li><li>Microsoft Learn — IoT Hub high availability and disaster recovery</li><li>Microsoft Learn — Cosmos DB consistency levels and regional outages</li></ul>
+          <ul><li>Microsoft Learn — Disaster recovery plan for multi-region deployments (active-passive warm standby)</li><li>Microsoft Learn — Service Bus Geo-Replication</li><li>Microsoft Learn — IoT Hub high availability and disaster recovery</li><li>Microsoft Learn — Cosmos DB consistency levels and regional outages</li><li>Microsoft Learn — Azure SQL Database failover groups</li></ul>
           <p class="adr-related"><strong>Relacionados:</strong> ADR-003, ADR-005, ADR-007.</p>
         </div>
       </details>

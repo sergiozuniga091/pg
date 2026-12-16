@@ -42,7 +42,7 @@ TM --> P1
 TM ..> S1 : conmutación
 DPS --> P1
 FD --> P1
-P1 ===> S1 : Replicación síncrona (Service Bus, Cosmos DB Strong*)\ny backups geo-redundantes de SQL e IaC
+P1 ===> S1 : Replicación síncrona (Service Bus, Cosmos DB Strong*)\nasíncrona (failover group de Azure SQL) e IaC
 O1 ..> P1
 O1 ..> S1
 

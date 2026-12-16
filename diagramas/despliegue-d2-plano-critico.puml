@@ -26,7 +26,7 @@ node "East US 2 · Primaria" as PRI {
 
 node "Central US · Secundaria" as SEC {
   component "Emergency Intake API\n//Container Apps, ≥2 réplicas//" as INT2
-  component "IoT Hub S3 × 2\n//warm//" as IOT2
+  component "IoT Hub\n//tier bajo, se escala a S3 × 2 al conmutar//" as IOT2
   queue "Service Bus Premium\n//réplica, sin lectura ni escritura//" as SBQ2
   component "Central de emergencias\n//réplicas mínimas//" as CEN2
   component "Durable Task Scheduler\n//propio//" as DTS2

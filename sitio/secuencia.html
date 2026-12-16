@@ -245,8 +245,8 @@
     <h3 class="subsection-title" id="f5">5 · Failover regional (East US 2 → Central US)</h3>
     <p class="section-lead">
       <strong>Objetivo:</strong> RTO de 5 a 15 min y RPO 0 para el carril de emergencias
-      (<a href="calidad.html#QA-03">QA-03</a>), con warm standby (<a href="adrs.html">ADR-012</a>). La conmutación es manual por runbook:
-      la promoción de Service Bus la inicia el cliente.
+      (<a href="calidad.html#QA-03">QA-03</a>), con warm standby (<a href="adrs.html">ADR-012</a>).       La decisión de conmutar es del SRE de guardia, alertado por umbrales, y el runbook automatiza la ejecución
+            (la promoción de Service Bus y el failover group de Azure SQL los inicia el cliente).
     </p>
     <figure class="diagram-card diagram-static">
       <a href="img/secuencia-f5-failover-regional.svg" target="_blank" rel="noopener" title="Abrir en otra pestaña">
@@ -255,7 +255,7 @@
       <figcaption>Clic en la imagen para abrirla en otra pestaña y ampliarla con el zoom del navegador.</figcaption>
     </figure>
     <ul>
-      <li><strong>Guardia SRE:</strong> ingeniero de confiabilidad (<em>Site Reliability Engineer</em>) de turno que recibe la alerta de la región primaria, decide la conmutación según el runbook y la ejecuta.</li>
+      <li><strong>Guardia SRE:</strong> ingeniero de confiabilidad (<em>Site Reliability Engineer</em>) de turno que recibe la alerta de la región primaria, decide la conmutación según el runbook y dispara su ejecución automatizada.</li>
     </ul>
     <div class="callout">
       <strong>Ventana de promoción.</strong> Mientras la réplica de Service Bus no se promueve, no admite lectura ni escritura, y el SMS también

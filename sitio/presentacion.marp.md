@@ -283,7 +283,7 @@ Min 17-18. Flujo 1B (diapositiva opcional si falta tiempo, ver plan B). Mostrar 
 | Pico del brief | 5.000 señales/s como 5.000 mensajes | **5.000 msg/s** × 5 min |
 | Pico de diseño | 5.000 × 2 de holgura | **10.000 msg/s** |
 
-- **IoT Hub S3 × 2 unidades** = 12.000 envíos/s (con S2 harían falta ~84 unidades)
+- **IoT Hub S3 × 2 unidades** = 12.000 envíos/s (con S2 harían falta ~84 unidades); el piloto arranca con 1 unidad
 - **Event Hubs** con 32 particiones por `vehicleId`: ≈ 312 eventos/s por partición, con orden por camión
 - Reconexión masiva: jitter y backoff en el firmware (RS-01)
 
@@ -448,7 +448,7 @@ Min 28-29,5. ATAM-lite. Los cuatro de máxima importancia y dificultad: QA-01 (3
 ![h:480](img/despliegue-d1-vista-global.svg)
 
 <!--
-Min 29,5-31. Vista de despliegue D1. Carril de emergencia con RPO 0; el resto se restaura por backups e IaC. Disponibilidad comercial de los servicios en ambas regiones verificada el 15-dic-2026 contra el catálogo de precios; cuota y acceso en la suscripción de CCS siguen como [Validar].
+Min 29,5-31. Vista de despliegue D1. Carril de emergencia con RPO 0; Azure SQL con failover group (RPO 15 min) y el resto se despliega por IaC. Disponibilidad comercial de los servicios en ambas regiones verificada el 15-dic-2026 contra el catálogo de precios; cuota y acceso en la suscripción de CCS siguen como [Validar].
 -->
 
 ---
@@ -463,7 +463,7 @@ Min 29,5-31. Vista de despliegue D1. Carril de emergencia con RPO 0; el resto se
 
 - Cadena crítica en **una** región: Container Apps 99,95 % × Service Bus 99,95 % × Cosmos DB 99,99 % ≈ **99,89 %**
 - Los **99,95 %** se alcanzan con la segunda región y los canales redundantes (ADR-012) `[Validar SLA vigentes]`
-- Riesgo abierto: el geo-restore de Azure SQL no garantiza RPO de 15 min; hace falta failover group `[Validar]`
+- Azure SQL con **failover group**: RPO 15 min (típico en segundos); el geo-restore no alcanza `[Validar costo]`
 
 <!--
 Min 31-33. QA-03 y ADR-012. Sinceridad ante el jurado: el 99,89 % de una región es una cuenta de SLA publicados, no una medición. Detalle del failover en el apéndice (flujo 5).
@@ -498,7 +498,7 @@ Min 33-34. Zero Trust y privacidad por diseño (P6). Si preguntan por residencia
 
 ---
 
-# A escala plena la nube cuesta ≈ 1-1,5 USD por camión al mes
+# A escala plena la nube cuesta ≈ 1-1,6 USD por camión al mes
 
 <div class="small">
 
@@ -509,9 +509,9 @@ Min 33-34. Zero Trust y privacidad por diseño (P6). Si preguntan por residencia
 | Container Apps + Durable Task Scheduler | 2.500-4.500 |
 | Event Hubs + Capture | 1.000-1.500 |
 | Service Bus Premium | ≈ 1.400 |
-| Cosmos DB · Azure SQL · Redis · ADLS | 800-1.500 · 800-1.500 · 300-600 · 600-1.200 |
+| Cosmos DB · Azure SQL (con failover group) · Redis · ADLS | 800-1.500 · 1.600-3.000 · 300-600 · 600-1.200 |
 | Borde y seguridad · Observabilidad · Stream Analytics | 1.000-1.500 · 1.000-3.000 · 500-1.000 |
-| **Total (20.000 camiones, 2 regiones)** | **≈ 19.000-30.000** |
+| **Total (20.000 camiones, 2 regiones)** | **≈ 20.000-31.000** |
 
 </div>
 
@@ -565,7 +565,7 @@ Min 36,5-37,5. Equipo de orden de magnitud: 5 a 17 personas según la fase (S-19
 | RU y compresión estimadas (RS-04) | Prueba de carga antes de comprar reservas |
 | Agregador SMS en Colombia y voz (S-09) | Elegir proveedor en F0 |
 | Transferencia de datos personales a EE. UU. (S-12) | Trámite ante la SIC en F0 |
-| RPO de Azure SQL y DR de Durable Task Scheduler | Failover group; scheduler propio en la secundaria |
+| Costo de la réplica de Azure SQL y DR de Durable Task Scheduler | Failover group dimensionado con la carga real; scheduler propio en la secundaria |
 
 <!--
 Min 37,5-38. Mostrar madurez: los riesgos no son sorpresas, ya tienen mitigación en el roadmap.
@@ -845,7 +845,7 @@ Respaldo. Flujo 3A. Reglas parametrizables (S-11): el umbral de 50 es una fila d
 |---|---|
 | ¿Por qué no usar solo IoT Hub para el pánico? | No garantiza latencia máxima y encola sobre el umbral (RS-02). El pánico va directo a la Intake API por mTLS; IoT Hub y SMS son respaldo. |
 | ¿Por qué Azure? | Es una decisión por capacidad del equipo (S-14, C-01), no un requisito del brief. Las capacidades se verificaron contra la documentación. |
-| ¿Qué pasa si cae una región? | Failover por runbook: Service Bus promovido, Intake y Dispatcher ya activos. Emergencias RTO 5-15 min y RPO 0 `[Validar en simulacro]`. |
+| ¿Qué pasa si cae una región? | El SRE de guardia, alertado por umbrales, decide y el runbook automatizado ejecuta: Service Bus promovido, Intake y Dispatcher ya activos. Emergencias RTO 5-15 min y RPO 0 `[Validar en simulacro]`. |
 | ¿Por qué no AKS? | Container Apps cubre la escala y KEDA con menos operación. AKS es la evolución si la escala o la red lo exigen (ADR-006). |
 | ¿Cómo se agrega un nuevo tipo de emergencia? | Se publica un playbook versionado como dato, sin despliegue de código, en ≤ 1 día (QA-11). |
 
@@ -858,7 +858,7 @@ Respaldo. Flujo 3A. Reglas parametrizables (S-11): el umbral de 50 es una fila d
 | Pregunta | Respuesta |
 |---|---|
 | ¿Y si la flota crece más de lo previsto? | Se escalan unidades; el pipeline no se rediseña (QA-08). Con 30 %/año, el pico del brief se alcanzaría con ~50.000 camiones, cerca del año 6,5 (nota de S-01). |
-| ¿Cuánto cuesta? | ≈ 19.000-30.000 USD/mes a 20.000 camiones, ≈ 1-1,5 USD por camión; sin proveedores por transacción ni equipo `[Validar]`. |
+| ¿Cuánto cuesta? | ≈ 20.000-31.000 USD/mes a 20.000 camiones, ≈ 1-1,6 USD por camión; sin proveedores por transacción ni equipo `[Validar]`. |
 | ¿Qué pasa con el video de cabina? | Se graba a bordo; sube solo por evento, con acceso auditado y cadena de custodia. Ley 1581 (C-02, QA-07). |
 | ¿Cómo se prueba el objetivo de 3 s? | Prueba de carga con simulador de dispositivos en F0-F1; los tiempos del diseño son presupuesto, no medición. |
 | ¿Qué supuesto es más sensible? | El tamaño de la flota (S-01) y la región (S-12): cambian costo y regulación, no el diseño. |
@@ -875,5 +875,5 @@ Respaldo. Flujo 3A. Reglas parametrizables (S-11): el umbral de 50 es una fila d
 | S-19 | Equipo de 5 a 17 personas según la fase `[Validar]` |
 | `[Validar]` | Costos por fase con la Azure Pricing Calculator, conocida la flota por fase |
 | `[Validar]` | Cuota y acceso a los servicios en la suscripción de CCS; emparejamiento de regiones para Service Bus Geo-Replication |
-| `[Validar]` | RPO de Azure SQL: failover group o geo-replicación activa |
+| `[Validar]` | SKU y costo de la réplica secundaria del failover group de Azure SQL |
 | `[Validar]` | Agregador SMS con cobertura en Colombia y trámite ante la SIC |

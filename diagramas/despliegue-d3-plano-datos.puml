@@ -28,11 +28,11 @@ node "East US 2 · Primaria" as PRI {
 }
 
 node "Central US · Secundaria" as SEC {
-  database "Backup geo-redundante\nde Azure SQL" as BKP
+  database "Azure SQL\n//réplica secundaria (failover group)//" as SQL2
   component "Resto de componentes por IaC\n//se despliega al conmutar//" as IAC
-  BKP ..> IAC : Restauración
+  IAC ..> SQL2 : Usa tras el failover
 }
 
-SQL ...> BKP : Backups geo-redundantes
+SQL ...> SQL2 : Geo-replicación asíncrona\n(failover group, RPO 15 min)
 
 @enduml
