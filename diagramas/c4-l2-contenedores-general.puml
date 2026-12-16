@@ -1,0 +1,140 @@
+@startuml C4_L2_VistaGeneral
+
+skinparam shadowing false
+skinparam defaultFontName Segoe UI
+skinparam nodeBackgroundColor #F5F9FF
+skinparam ArrowColor #333333
+skinparam linetype ortho
+skinparam nodesep 110
+skinparam ranksep 130
+skinparam rectangleBackgroundColor #FFFFFF
+skinparam rectangleBorderColor #888888
+skinparam rectangleBorderStyle dashed
+
+skinparam component {
+  BackgroundColor #F5F9FF
+  BorderColor #5B7FB5
+}
+skinparam queue {
+  BackgroundColor #FDEBD0
+  BorderColor #B9770E
+}
+skinparam database {
+  BackgroundColor #E8F6F3
+  BorderColor #117864
+}
+skinparam component<<critical>> {
+  BorderColor #C0392B
+  BorderThickness 3
+}
+skinparam queue<<critical>> {
+  BorderColor #C0392B
+  BorderThickness 3
+}
+skinparam rectangle<<critical>> {
+  BorderColor #C0392B
+  BorderThickness 3
+}
+
+rectangle "Borde · camión" as EDGE {
+  component "Sensores · GPS · cámaras" as SENS
+  component "Gateway telemático\nstore-and-forward" as TCU2
+}
+SENS --> TCU2
+
+rectangle "Canales cliente" as CH {
+  component "App móvil Conductor" as APPC
+  component "App / portal Cliente" as APPCLI
+  component "Portal Ventas" as PORTV
+  component "Consola Operador" as OPSC
+}
+
+rectangle "Entrada" as ENT {
+  component "Front Door + WAF" as FD
+  component "API Management" as APIM
+}
+FD --> APIM
+
+rectangle "Ingesta de dispositivos" as ING {
+  component "Device Provisioning Service" as DPS
+  component "IoT Hub\ntelemetría" as IOT
+  component "Emergency Intake API\nmTLS · Container Apps" as EAPI <<critical>>
+}
+DPS --> IOT
+
+rectangle "Carril caliente" as HOT {
+  queue "Service Bus Premium\ncola prioritaria" as SBP <<critical>>
+}
+
+rectangle "Streaming y datos" as STR {
+  queue "Event Hubs" as EH
+  component "Stream Analytics\nreglas y geocercas" as ASA
+  component "Consumidor de estado\nContainer Apps" as FST
+  database "Redis\nestado de flota" as REDIS
+  database "Azure Data Explorer\ntelemetría tibia" as ADX
+  database "Data Lake\ntelemetría fría" as ADLS
+  database "Azure SQL\nagregados Plan Plus" as PLUSDB
+}
+EH --> ASA
+EH --> FST
+FST --> REDIS
+EH --> ADX
+EH --> ADLS : Capture
+ADX --> PLUSDB : vistas materializadas
+
+rectangle "Central de emergencias" as EMG <<critical>> {
+  component "Incident Service" as INC <<critical>>
+  component "Playbook Orchestrator\nDurable · Container Apps" as ORQ <<critical>>
+  component "Response Adapters" as RSP <<critical>>
+  component "Evidence Service" as EVID <<critical>>
+  component "SignalR\nnotificación en vivo" as SIGR
+}
+INC -[#C0392B,thickness=3]-> ORQ
+ORQ -[#C0392B,thickness=3]-> RSP
+ORQ --> EVID
+INC --> SIGR
+
+rectangle "Servicios de negocio" as BIZ {
+  component "Sales / Origination" as SALES
+  component "KYC Adapter" as KYCS
+  component "Risk Adapter" as RISK
+  component "Signature Adapter" as SIGN
+  component "Payment Adapter" as PAYS
+  component "Billing Service" as BILL
+  component "Analytics Service\nPlan Plus" as ANALYTICS
+}
+
+queue "Agregador SMS\n[Validar proveedor]" as SMSA <<critical>>
+queue "Service Bus Topic\neventos de dominio" as TOPIC
+component "Proveedores externos\nKYC · riesgo · firma · pago · DIAN" as EXT
+component "Entra External ID" as ENTRA
+
+TCU2 ..> DPS : aprovisionamiento\nMQTT o AMQP
+TCU2 --> IOT : MQTT TLS · X.509\ntelemetría
+TCU2 =[#C0392B,thickness=3]=> EAPI : pánico: HTTPS mTLS\ncanal primario
+TCU2 .[#C0392B,thickness=3].> SMSA : SMS si no hay ACK
+SMSA -[#C0392B,thickness=3]-> EAPI : webhook HMAC
+APPC --> ENT
+APPCLI --> ENT
+PORTV --> ENT
+OPSC --> ENT
+ENT --> BIZ
+ENT --> EMG
+IOT -[#C0392B,thickness=3]-> SBP : ruta priority=critical\ncanal secundario
+IOT --> EH
+EAPI =[#C0392B,thickness=3]=> SBP
+SBP =[#C0392B,thickness=3]=> EMG
+ASA --> EMG : anomalías
+EMG --> TOPIC
+BIZ --> TOPIC
+TOPIC --> BIZ
+BIZ --> EXT
+ENT --> ENTRA
+REDIS --> ANALYTICS
+PLUSDB --> ANALYTICS
+
+legend bottom left
+<size:10>Camino crítico de emergencia resaltado en rojo.</size>
+endlegend
+
+@enduml

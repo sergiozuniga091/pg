@@ -1,0 +1,98 @@
+@startuml C4_L2A_IngestaEmergencias
+
+skinparam shadowing false
+skinparam defaultFontName Segoe UI
+skinparam nodeBackgroundColor #F5F9FF
+skinparam ArrowColor #333333
+skinparam linetype ortho
+skinparam nodesep 90
+skinparam ranksep 120
+skinparam rectangleBackgroundColor #FFFFFF
+skinparam rectangleBorderColor #888888
+skinparam rectangleBorderStyle dashed
+
+skinparam component {
+  BackgroundColor #F5F9FF
+  BorderColor #5B7FB5
+}
+skinparam queue {
+  BackgroundColor #FDEBD0
+  BorderColor #B9770E
+}
+skinparam database {
+  BackgroundColor #E8F6F3
+  BorderColor #117864
+}
+skinparam component<<critical>> {
+  BorderColor #C0392B
+  BorderThickness 3
+}
+skinparam queue<<critical>> {
+  BorderColor #C0392B
+  BorderThickness 3
+}
+
+rectangle "Borde" as EDGE {
+  component "Detección local\nbotón de pánico / anomalía" as DET2
+  component "Cola local\nstore-and-forward" as QUE
+  component "Buffer DVR\n2 cámaras" as DVR
+}
+DET2 --> QUE
+
+rectangle "Ingesta" as INGEST {
+  component "DPS\naprovisionamiento" as DPS2
+  component "IoT Hub" as IOT2
+  component "Emergency Intake API\nmTLS · 2 réplicas · 2 regiones" as EAPI2 <<critical>>
+  component "Agregador SMS\n[Validar proveedor]" as SMSA2
+}
+
+rectangle "Carril prioritario" as LANE {
+  queue "Service Bus Premium\ncola de emergencia" as SBQ <<critical>>
+  queue "Dead-letter queue" as DLQ
+}
+SBQ ..> DLQ : fallos de procesamiento
+
+rectangle "Núcleo de emergencia" as CORE {
+  component "Dispatcher\nsiempre activo, ≥ 2 réplicas\ndedup por eventId" as DISP <<critical>>
+  component "Incident Service" as INC2 <<critical>>
+  component "Playbook Orchestrator\nDurable · Container Apps + DTS" as ORQ2 <<critical>>
+  database "Audit Log\ninmutable" as AUD
+}
+DISP --> INC2
+INC2 --> ORQ2
+ORQ2 --> AUD
+
+rectangle "Actividades en paralelo" as ACT {
+  component "Notificar autoridades" as ACT1
+  component "Notificar socorro" as ACT2
+  component "Notificar propietario" as ACT3
+  component "Solicitar evidencias" as ACT4
+  component "Asignar operador" as ACT5
+}
+
+component "Evidence Service" as EVID2
+component "Salida: SignalR a consola\n+ APIs de autoridad/socorro\n+ SMS (agregador) / voz / email / push" as OUT
+
+QUE --> IOT2 : telemetría periódica
+DET2 ..> DPS2 : aprovisionamiento\nMQTT o AMQP
+DET2 =[thickness=3]=> EAPI2 : (1) pánico HTTPS mTLS\ncanal primario
+DET2 --> IOT2 : (2) MQTT priority=critical
+DET2 ..> SMSA2 : (3) SMS si no hay ACK ≈ 5 s
+DVR ..> EVID2 : clip bajo demanda
+DPS2 --> IOT2
+IOT2 --> SBQ : ruta priority=critical
+EAPI2 =[thickness=3]=> SBQ
+SMSA2 --> EAPI2 : webhook HMAC
+SBQ --> DISP
+ORQ2 =[thickness=3]=> ACT1
+ORQ2 =[thickness=3]=> ACT2
+ORQ2 =[thickness=3]=> ACT3
+ORQ2 =[thickness=3]=> ACT4
+ORQ2 =[thickness=3]=> ACT5
+ACT1 --> OUT
+ACT2 --> OUT
+ACT3 --> OUT
+ACT4 --> EVID2
+ACT5 --> OUT
+
+@enduml

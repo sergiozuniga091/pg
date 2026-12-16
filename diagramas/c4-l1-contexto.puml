@@ -3,9 +3,9 @@
 skinparam shadowing false
 skinparam defaultFontName Segoe UI
 skinparam ArrowColor #333333
-skinparam linetype curve
-skinparam nodesep 50
-skinparam ranksep 110
+skinparam linetype ortho
+skinparam nodesep 55
+skinparam ranksep 95
 skinparam ComponentFontColor #FFFFFF
 skinparam ComponentFontSize 15
 skinparam padding 6
@@ -18,93 +18,60 @@ skinparam rectangle<<invisible>> {
 }
 hide stereotype
 
-rectangle " " as TOPROW <<invisible>> {
+rectangle "Personas" as ACTORS #eef3fb {
+  component "Prospecto\n//Contrata el servicio online//" as PRO #08427b
+  component "Usuario del cliente\n//Admin · Visualización · Compra y aprobación//" as CLI #08427b
+  component "Operador de la central\n//Supervisa y coordina incidentes//" as OPE #08427b
+  component "Manager CCS\n//Aprueba contratos de más de 50 vehículos//" as MGR #08427b
+  component "Técnico instalador\n//Instala y activa dispositivos//" as TEC #08427b
+}
+
+rectangle "Vehículo" as VEH #eef3fb {
   component "Conductor\n//Presiona el botón de pánico//" as CON #08427b
   component "Gateway telemático del camión\n//Sensores · GPS · 2 cámaras · botón de pánico//" as TCU #7d3c98
-  CON -down-> TCU
-
-  rectangle "Personas" as ACTORS #eef3fb {
-    rectangle " " as RA1 <<invisible>> {
-      component "Prospecto\n//Contrata el servicio online//" as PRO #08427b
-      component "Usuario del cliente\n//Admin · Visualización · Compra y aprobación//" as CLI #08427b
-    }
-    rectangle " " as RA2 <<invisible>> {
-      component "Operador de la central\n//Supervisa y coordina incidentes//" as OPE #08427b
-      component "Manager CCS\n//Aprueba contratos de más de 50 vehículos//" as MGR #08427b
-      component "Técnico instalador\n//Instala y activa dispositivos//" as TEC #08427b
-    }
-  }
-  RA1 -[hidden]d-> RA2
+  CON -right-> TCU
 }
-
-' punto de entrada único arriba de la plataforma, para que todas las flechas
-' de personas entren por encima del cuadro de CCS
-rectangle " " as HUB_IN <<invisible>>
-PRO -down-> HUB_IN
-CLI -down-> HUB_IN
-OPE -down-> HUB_IN
-MGR -down-> HUB_IN
-TEC -down-> HUB_IN
 
 component "**Plataforma CCS**\nCentral de monitoreo y emergencias ·\nVentas digitales · Plan Plus" as CCS #c0392b
-HUB_IN -down-> CCS
-CCS -down-> TCU : Comandos, configuración,\nsolicitud de video
 
-rectangle " " as EXTGRID <<invisible>> {
-  rectangle " " as EXTROW1 <<invisible>> {
-    rectangle "Emergencia" as EMERG_EXT #fdecea {
-      component "Autoridades\n//Policía · Tránsito//" as AUT #7f8c8d
-      component "Organismos de socorro\n//Ambulancias · Bomberos//" as SOC #7f8c8d
-      component "Propietario / contactos\n//Reciben notificaciones//" as OWN #7f8c8d
-    }
-    rectangle "Originación y firma" as ORIG_EXT #f4ecf7 {
-      component "Proveedor KYC / biometría" as KYC #7f8c8d
-      component "Centrales de riesgo\ne ingresos" as RSK #7f8c8d
-      component "Proveedor de\nfirma electrónica" as FIR #7f8c8d
-    }
-  }
-  rectangle " " as EXTROW2 <<invisible>> {
-    rectangle "Pagos y facturación" as FIN_EXT #eafaf1 {
-      component "Pasarela de pagos\nPSE · tarjetas" as PAY #7f8c8d
-      component "Proveedor tecnológico de\nfacturación electrónica -> DIAN" as DIAN #7f8c8d
-      component "ERP / contabilidad CCS" as ERP #7f8c8d
-    }
-    rectangle "Comunicaciones y mapas" as COMMS_EXT #f2f3f4 {
-      component "Proveedores de comunicaciones\nSMS · voz · email · push" as COM #7f8c8d
-      component "Operadores de red\ncelular / satelital" as TEL #7f8c8d
-      component "Servicio de mapas\ny geocodificación" as MAP #7f8c8d
-    }
-  }
+rectangle "Comunicaciones y mapas" as COMMS_EXT #f2f3f4 {
+  component "Proveedores de comunicaciones\nSMS · voz · email · push" as COM #7f8c8d
+  component "Operadores de red\ncelular / satelital" as TEL #7f8c8d
+  component "Servicio de mapas\ny geocodificación" as MAP #7f8c8d
 }
-EXTROW1 -[hidden]d-> EXTROW2
 
-TCU -down-> TEL : Telemetría, eventos, clips de video\nvía red celular
-TEL -down-> CCS
+rectangle "Emergencia" as EMERG_EXT #fdecea {
+  component "Autoridades\n//Policía · Tránsito//" as AUT #7f8c8d
+  component "Organismos de socorro\n//Ambulancias · Bomberos//" as SOC #7f8c8d
+  component "Propietario / contactos\n//Reciben notificaciones//" as OWN #7f8c8d
+}
 
+rectangle "Originación y firma" as ORIG_EXT #f4ecf7 {
+  component "Proveedor KYC / biometría" as KYC #7f8c8d
+  component "Centrales de riesgo\ne ingresos" as RSK #7f8c8d
+  component "Proveedor de\nfirma electrónica" as FIR #7f8c8d
+}
+
+rectangle "Pagos y facturación" as FIN_EXT #eafaf1 {
+  component "Pasarela de pagos\nPSE · tarjetas" as PAY #7f8c8d
+  component "Proveedor tecnológico de\nfacturación electrónica -> DIAN" as DIAN #7f8c8d
+  component "ERP / contabilidad CCS" as ERP #7f8c8d
+}
+
+' entradas: personas y vehículo hacia la plataforma (una flecha por actor, sin hub)
 PRO -down-> CCS : Solicita, firma y paga\napp / portal
-CLI -down-> CCS : Consulta estadísticas, configura alertas,\nusuarios, paga facturas
+CLI -down-> CCS : Consulta estadísticas, configura\nalertas, usuarios, paga facturas
 OPE -down-> CCS : Gestiona incidentes
 MGR -down-> CCS : Aprueba y firma contratos
 TEC -down-> CCS : Activa dispositivos
 
-' punto de salida único bajo la plataforma, para que todas las flechas
-' hacia los sistemas externos salgan por debajo del cuadro de CCS
-rectangle " " as HUB_OUT <<invisible>>
-CCS -down-> HUB_OUT
+TCU -down-> CCS : Telemetría, eventos, clips de video\nvía red celular/satelital
+CCS -up-> TCU : Comandos, configuración,\nsolicitud de video
 
-HUB_OUT -down-> AUT : Alerta de emergencia\nAPI o voz/SMS
-HUB_OUT -down-> SOC : Solicitud de asistencia
-HUB_OUT -down-> OWN : Notificaciones según preferencias
-
-HUB_OUT -down-> KYC : Verifica identidad
-HUB_OUT -down-> RSK : Consulta score e ingresos
-HUB_OUT -down-> FIR : Firma de contratos
-
-HUB_OUT -down-> PAY : Cobros y recaudo
-HUB_OUT -down-> DIAN : Emite facturas
-HUB_OUT -down-> ERP : Asientos, cartera
-
-HUB_OUT -down-> COM : Envía mensajes
-HUB_OUT -down-> MAP : Mapas, rutas, geocercas
+' salidas: una sola flecha de la plataforma por cada grupo de sistemas externos
+CCS -down-> COMMS_EXT : Envía mensajes,\nmapas · rutas · geocercas
+CCS -down-> EMERG_EXT : Alerta de emergencia (API o voz/SMS),\nsolicitud de asistencia, notificaciones
+CCS -down-> ORIG_EXT : Verifica identidad, consulta score\ne ingresos, firma contratos
+CCS -down-> FIN_EXT : Cobros y recaudo, emite facturas,\nasientos y cartera
 
 @enduml
