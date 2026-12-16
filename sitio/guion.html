@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Guion de 50 minutos · CCS Arquitectura</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<header class="site-header">
+  <a class="brand" href="index.html"><span class="dot"></span> Pragma · Arquitectura CCS</a>
+  <button class="nav-toggle" aria-label="Abrir menú">&#9776;</button>
+  <nav class="main-nav">
+    <a href="index.html">Inicio</a>
+    <div class="nav-group">
+      <button class="nav-group-label" type="button">Negocio <span class="caret">▾</span></button>
+      <div class="nav-dropdown">
+        <a href="brief.html">Brief</a>
+        <a href="requisitos.html">Requisitos</a>
+        <a href="vision.html">Visión</a>
+        <a href="metodologia.html">Metodología</a>
+      </div>
+    </div>
+    <div class="nav-group">
+      <button class="nav-group-label" type="button">Arquitectura <span class="caret">▾</span></button>
+      <div class="nav-dropdown">
+        <a href="c4.html">C4</a>
+        <a href="secuencia.html">Secuencia</a>
+        <a href="despliegue.html">Despliegue</a>
+        <a href="calidad.html">Calidad</a>
+        <a href="sizing.html">Sizing</a>
+      </div>
+    </div>
+    <div class="nav-group">
+      <button class="nav-group-label" type="button">Decisiones <span class="caret">▾</span></button>
+      <div class="nav-dropdown">
+        <a href="adrs.html">ADRs</a>
+        <a href="arc42.html">arc42</a>
+        <a href="trazabilidad.html">Trazabilidad</a>
+      </div>
+    </div>
+    <div class="nav-group">
+      <button class="nav-group-label active" type="button">Entrega <span class="caret">▾</span></button>
+      <div class="nav-dropdown">
+        <a href="roadmap.html">Roadmap</a>
+        <a href="guion.html" class="active">Guion</a>
+        <a href="presentacion.html">Presentación</a>
+      </div>
+    </div>
+    <div class="nav-group">
+      <button class="nav-group-label" type="button">Más <span class="caret">▾</span></button>
+      <div class="nav-dropdown">
+        <a href="conceptos-clave.html">Conceptos clave</a>
+        <a href="estado.html">Estado</a>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<div class="page-banner">
+  <div class="section-inner">
+    <div class="crumb"><a href="index.html">Inicio</a> / Guion de 50 minutos</div>
+    <h1>Guion de la exposición — 50 minutos</h1>
+    <p>
+      <span class="badge badge-propuesto">Propuesto · F5</span>
+      40 minutos de exposición y 10 de preguntas, para un CEO y un arquitecto de soluciones. Cada bloque tiene un mensaje clave, sus diapositivas, una transición y un plan B.
+    </p>
+  </div>
+</div>
+
+<section class="section bg-white">
+  <div class="section-inner">
+    <p class="section-lead">
+      <strong>Hilo conductor:</strong> «una emergencia nunca compite con nada». Todo lo que se explica después (carril de emergencia, decisiones, calidad, roadmap)
+      vuelve a esa idea. La presentación está en <a href="presentacion.html">presentacion.html</a> (31 diapositivas más un apéndice de 15); la fuente editable es
+      <a href="presentacion.marp.md">presentacion.marp.md</a> y las notas del orador viajan dentro de ella.
+    </p>
+    <div class="callout">
+      <strong>Ajuste de tiempos.</strong> Los bloques sugeridos por el encargo suman 52 minutos; se recortaron 2 para cumplir los 50 del brief.
+      Los números de diapositiva de esta página corresponden a la numeración del pie de cada diapositiva.
+    </div>
+
+    <h3 class="subsection-title" id="tabla">Tabla de tiempos</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Min</th><th>Bloque</th><th>Mensaje clave</th><th>Diapositivas</th><th>Notas del orador</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>0-4</td>
+            <td><strong>1 · Método, contexto y problema</strong></td>
+            <td>CCS ya tiene la señal del camión; hoy solo la usa para alertar. El reto es atender emergencias en segundos, vender sin oficinas y monetizar el dato.</td>
+            <td>1-5</td>
+            <td>Abrir con la línea de tiempo del método (diapositiva 3, 1 min) y presentar el ejercicio como evaluación: los ADRs están <em>Propuestos</em> y nada está implementado. Separar lo que dice el brief de lo que es supuesto (S-01, S-02, C-01). No entrar en tecnología todavía.</td>
+          </tr>
+          <tr>
+            <td>4-8</td>
+            <td><strong>2 · Visión y capacidades</strong></td>
+            <td>Tres frentes (emergencias, venta digital, Plan Plus) se apoyan en un mismo núcleo. Cada decisión técnica responde a uno de cinco drivers de negocio.</td>
+            <td>6-9</td>
+            <td>Diapositiva 7 es la del CEO: drivers y KPI. En la 9, destacar P1 (la emergencia primero), P4 (comprar lo commodity) y P8 (diseñar para fallar).</td>
+          </tr>
+          <tr>
+            <td>8-18</td>
+            <td><strong>3 · Arquitectura C4</strong></td>
+            <td>El carril de emergencia está separado de la telemetría y no depende de un único canal; el playbook empieza en ≈ 1,5 s frente al objetivo de 3 s.</td>
+            <td>10-14</td>
+            <td>Recorrer L1 (10) y L2 (11) siguiendo la línea gruesa del pánico. En la 12 anticipar «¿por qué no solo IoT Hub?». La 13 es el presupuesto de latencia (diseño, no medición). La 14 es opcional.</td>
+          </tr>
+          <tr>
+            <td>18-28</td>
+            <td><strong>4 · Decisiones y trade-offs</strong></td>
+            <td>Catorce ADRs, todos propuestos. Se construye lo diferenciador y se compra lo commodity; el dato se separa en tres niveles y el video se queda a bordo.</td>
+            <td>15-21</td>
+            <td>15 y 16: dimensionamiento y datos (ADR-002, 004, 007). 17: video (ADR-008). 18: venta y Plan Plus como reutilización de la plataforma. 19: mapa de los 14 ADRs. 20: trade-off ADR-005/006 y la razón de no usar AKS. 21: build vs buy (ADR-011, 014).</td>
+          </tr>
+          <tr>
+            <td>28-35</td>
+            <td><strong>5 · Calidad, resiliencia y DR</strong></td>
+            <td>La disponibilidad se define por recorrido, no como un número global; hay DR regional con warm standby y los riesgos abiertos se muestran sin ocultarlos.</td>
+            <td>22-26</td>
+            <td>22: árbol de utilidad (los cuatro escenarios que dominan). 23: despliegue en dos regiones. 24: ser franco con el 99,89 % de una región y con el RPO de Azure SQL. 25: Ley 1581 y trámite ante la SIC. 26: costo como viabilidad, no cotización.</td>
+          </tr>
+          <tr>
+            <td>35-38</td>
+            <td><strong>6 · Roadmap</strong></td>
+            <td>Emergencias primero; venta digital y Plan Plus después; escala al final. Cada fase termina con criterios medibles.</td>
+            <td>27-29</td>
+            <td>Decir que las fechas son ilustrativas (S-18) y el equipo orden de magnitud (S-19). En la 29 mostrar que cada riesgo ya tiene mitigación.</td>
+          </tr>
+          <tr>
+            <td>38-40</td>
+            <td><strong>7 · Cierre</strong></td>
+            <td>Tres ideas y tres solicitudes: aprobar C4 L1/L2, validar supuestos de flota y región, arrancar F0 y F1 con piloto en modo sombra.</td>
+            <td>30</td>
+            <td>Repetir las tres ideas, pedir las tres decisiones y no abrir temas nuevos.</td>
+          </tr>
+          <tr>
+            <td>40-50</td>
+            <td><strong>8 · Preguntas y respuestas</strong></td>
+            <td>Responder con la cifra, el ADR y el supuesto que la sostiene; reconocer lo que sigue en <code>[Validar]</code>.</td>
+            <td>31 + apéndice 32-47</td>
+            <td>Respuestas preparadas en las diapositivas A13 y A14 (45 y 46). Usar el apéndice A1-A12 solo si la pregunta lo pide.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="subsection-title" id="transiciones">Transiciones entre bloques</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>De → a</th><th>Frase de transición</th></tr></thead>
+        <tbody>
+          <tr><td>1 → 2</td><td>«Con este problema claro, veamos qué capacidades necesita CCS y por qué las agrupamos así.»</td></tr>
+          <tr><td>2 → 3</td><td>«Con estos principios, así queda la arquitectura: empecemos por la emergencia, que es lo que no puede fallar.»</td></tr>
+          <tr><td>3 → 4</td><td>«Esa arquitectura sale de decisiones concretas. Estas son las que más pesan y lo que aceptamos a cambio.»</td></tr>
+          <tr><td>4 → 5</td><td>«Decidir no basta; hay que demostrar que se cumple. Así traducimos las decisiones a atributos de calidad medibles.»</td></tr>
+          <tr><td>5 → 6</td><td>«Con la calidad definida, la pregunta del negocio es en qué orden se construye y cuándo se ve valor.»</td></tr>
+          <tr><td>6 → 7</td><td>«Resumo lo que debe quedar y las decisiones que pedimos hoy.»</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="subsection-title" id="plan-b">Plan B si el tiempo aprieta</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Situación</th><th>Qué se recorta</th><th>Tiempo que se recupera</th></tr></thead>
+        <tbody>
+          <tr><td>Se pierden hasta 3 minutos</td><td>Omitir la diapositiva 14 (pánico degradado, flujo 1B) y resumir el video (17) en una frase</td><td>≈ 3 min</td></tr>
+          <tr><td>Se pierden hasta 5 minutos</td><td>Lo anterior más la diapositiva 18 (venta y Plan Plus), que se cubre con la 21</td><td>≈ 5 min</td></tr>
+          <tr><td>Se pierden hasta 8 minutos</td><td>Lo anterior más fusionar las diapositivas 15 y 16 en una sola explicación oral y pasar de la 28 a la 30</td><td>≈ 8 min</td></tr>
+          <tr><td>Falla la proyección</td><td>Seguir con esta página y los PDF/HTML de <a href="c4.html">C4</a>, <a href="adrs.html">ADRs</a> y <a href="roadmap.html">roadmap</a>; el hilo es el mismo</td><td>—</td></tr>
+          <tr><td>El jurado interrumpe en un bloque</td><td>Responder y volver al hilo con la frase de transición; las preguntas largas pasan al bloque 8</td><td>Se absorbe con los 10 minutos finales</td></tr>
+          <tr><td>Sobra tiempo</td><td>Mostrar las diapositivas A4-A6 (planos de despliegue y failover) o la A7 (originación)</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="subsection-title" id="preguntas">Preguntas que conviene anticipar</h3>
+    <ul>
+      <li><strong>¿Por qué no solo IoT Hub para el pánico?</strong> No garantiza latencia máxima y aplica <em>traffic shaping</em> sobre el umbral (RS-02); el pánico va directo a la Intake API (<a href="adrs.html#adr-003">ADR-003</a>).</li>
+      <li><strong>¿Por qué no AKS?</strong> Container Apps cubre la escala con menos operación; AKS es la evolución si la escala o la red lo exigen (<a href="adrs.html#adr-006">ADR-006</a>).</li>
+      <li><strong>¿Qué pasa si cae una región?</strong> Failover por runbook, RPO 0 y RTO de 5 a 15 min en emergencias <code>[Validar en simulacro]</code> (<a href="adrs.html#adr-012">ADR-012</a>).</li>
+      <li><strong>¿Cuánto cuesta?</strong> ≈ 19.000-30.000 USD/mes a 20.000 camiones, sin proveedores por transacción ni equipo <code>[Validar]</code> (<a href="sizing.html">sizing</a>).</li>
+      <li><strong>¿Cuál es el supuesto más sensible?</strong> Tamaño de flota (<a href="requisitos.html#S-01">S-01</a>) y región (<a href="requisitos.html#S-12">S-12</a>): cambian costo y regulación, no el diseño.</li>
+    </ul>
+
+    <div class="footnotes">
+      <p class="section-kicker">Notas</p>
+      <ol>
+        <li>La presentación se exporta con Marp CLI: <code>npx @marp-team/marp-cli presentacion.marp.md --html --allow-local-files -o presentacion.html</code>, ejecutado desde la carpeta <code>sitio/</code>. Para PDF o PowerPoint cambie la salida a <code>.pdf</code> o <code>.pptx</code>.</li>
+        <li>Los tiempos por diapositiva dentro de las notas del orador son orientativos; el total de cada bloque es el de la tabla.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div>© Pragma · Evaluación de arquitectura de soluciones — Proyecto CCS</div>
+  <div><a href="presentacion.html">Siguiente: Presentación →</a></div>
+</footer>
+
+<script src="vendor/mermaid.min.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+@startuml F4B_Video_vivo
+
+skinparam shadowing false
+skinparam defaultFontName Segoe UI
+skinparam ArrowColor #333333
+skinparam sequenceParticipantBorderColor #888888
+skinparam sequenceParticipantBackgroundColor #F5F9FF
+skinparam sequenceLifeLineBorderColor #AAAAAA
+skinparam noteBackgroundColor #FFFBE6
+skinparam noteBorderColor #D8C376
+
+autonumber
+
+participant "Consola del operador" as CON
+participant "Evidence Service" as EVI
+participant "Audit Log inmutable" as AUD
+participant "IoT Hub" as IOT
+participant "TCU" as TCU
+participant "Servidor TURN" as TRN
+
+CON -> EVI : Pedir video en vivo (vehículo, incidente)
+EVI -> EVI : Validar incidente activo y rol autorizado
+EVI -> AUD : Registrar solicitud y motivo
+EVI -> TRN : Emitir credenciales TURN temporales
+EVI --> CON : Credenciales y parámetros de sesión
+EVI -> IOT : Método directo iniciar_stream
+IOT -> TCU : Invoca el método con credenciales TURN
+CON --> TRN : Sesión WebRTC (relayed)
+TCU --> TRN : Sesión WebRTC (relayed)
+TRN --> CON : Video en vivo
+note over CON, TCU : Canal de señalización WebRTC [Validar]
+note over EVI, AUD : La sesión se cierra al cerrar el incidente y queda auditada
+
+@enduml

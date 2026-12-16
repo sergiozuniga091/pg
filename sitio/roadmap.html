@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Roadmap de implementación · CCS Arquitectura</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<header class="site-header">
+  <a class="brand" href="index.html"><span class="dot"></span> Pragma · Arquitectura CCS</a>
+  <button class="nav-toggle" aria-label="Abrir menú">&#9776;</button>
+  <nav class="main-nav">
+    <a href="index.html">Inicio</a>
+    <div class="nav-group">
+      <button class="nav-group-label" type="button">Negocio <span class="caret">▾</span></button>
+      <div class="nav-dropdown">
+        <a href="brief.html">Brief</a>
+        <a href="requisitos.html">Requisitos</a>
+        <a href="vision.html">Visión</a>
+        <a href="metodologia.html">Metodología</a>
+      </div>
+    </div>
+    <div class="nav-group">
+      <button class="nav-group-label" type="button">Arquitectura <span class="caret">▾</span></button>
+      <div class="nav-dropdown">
+        <a href="c4.html">C4</a>
+        <a href="secuencia.html">Secuencia</a>
+        <a href="despliegue.html">Despliegue</a>
+        <a href="calidad.html">Calidad</a>
+        <a href="sizing.html">Sizing</a>
+      </div>
+    </div>
+    <div class="nav-group">
+      <button class="nav-group-label" type="button">Decisiones <span class="caret">▾</span></button>
+      <div class="nav-dropdown">
+        <a href="adrs.html">ADRs</a>
+        <a href="arc42.html">arc42</a>
+        <a href="trazabilidad.html">Trazabilidad</a>
+      </div>
+    </div>
+    <div class="nav-group">
+      <button class="nav-group-label active" type="button">Entrega <span class="caret">▾</span></button>
+      <div class="nav-dropdown">
+        <a href="roadmap.html" class="active">Roadmap</a>
+        <a href="guion.html">Guion</a>
+        <a href="presentacion.html">Presentación</a>
+      </div>
+    </div>
+    <div class="nav-group">
+      <button class="nav-group-label" type="button">Más <span class="caret">▾</span></button>
+      <div class="nav-dropdown">
+        <a href="conceptos-clave.html">Conceptos clave</a>
+        <a href="estado.html">Estado</a>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<div class="page-banner">
+  <div class="section-inner">
+    <div class="crumb"><a href="index.html">Inicio</a> / Roadmap de implementación</div>
+    <h1>Roadmap de implementación — 3 años hasta 20.000 camiones</h1>
+    <p>
+      <span class="badge badge-propuesto">Propuesto · F5</span>
+      Seis fases en tres olas: primero lo que diferencia a CCS (emergencias y telemetría), después las capacidades digitales nuevas y al final la escala.
+    </p>
+  </div>
+</div>
+
+<section class="section bg-white">
+  <div class="section-inner">
+    <p class="section-lead">
+      <strong>Recomendación:</strong> construir primero el carril de emergencia y la ingesta de telemetría, porque son la razón de ser de CCS
+      y lo que más riesgo técnico concentra (<a href="calidad.html#QA-01">QA-01</a>, <a href="calidad.html#QA-05">QA-05</a>).
+      Venta digital y Plan Plus se apoyan en esa base y compran lo commodity (KYC, firma, pagos, facturación DIAN) según el principio P4
+      de la <a href="vision.html">visión</a>.
+    </p>
+    <div class="callout">
+      <strong>Cómo leer este roadmap.</strong> Es parte del ejercicio de evaluación: ningún ADR está aceptado y nada está implementado.
+      Las fechas parten de un arranque ilustrativo en enero de 2027 y los meses son relativos al arranque del programa (<a href="requisitos.html#S-18">S-18</a>).
+      Las cifras de equipo y los costos por fase son órdenes de magnitud y llevan <code>[Validar]</code>.
+    </div>
+
+    <div class="cards-grid">
+      <div class="card"><span class="icon">🚨</span><h4>Ola 1 · Núcleo diferenciador</h4><p>F0 a F2 · meses 1-14. Pánico, telemetría, detección, evidencias y DR de la central.</p></div>
+      <div class="card"><span class="icon">💳</span><h4>Ola 2 · Capacidades digitales</h4><p>F3 y F4 · meses 12-27. Venta 100 % online y Plan Plus para los clientes.</p></div>
+      <div class="card"><span class="icon">📈</span><h4>Ola 3 · Escala y optimización</h4><p>F5 · meses 27-36. 20.000 camiones, FinOps y evolución de plataforma.</p></div>
+    </div>
+
+    <h3 class="subsection-title" id="gantt">Línea de tiempo</h3>
+    <p class="section-lead">Las fases se solapan donde los equipos y las dependencias lo permiten. Los hitos marcan las pruebas que habilitan la siguiente decisión.</p>
+    <figure class="diagram-card">
+      <div class="diagram-toolbar">
+        <button data-zoom="in">+</button><button data-zoom="out">−</button><button data-zoom="reset">⟲</button><button data-action="fullscreen" title="Pantalla completa">⛶</button>
+        <span class="hint">Rueda del mouse = zoom · arrastrar = mover</span>
+      </div>
+      <div class="diagram-viewport"><div class="diagram-pan"><div class="mermaid">
+gantt
+    dateFormat YYYY-MM-DD
+    axisFormat %b %y
+    tickInterval 6month
+    todayMarker off
+    section Ola 1 · Núcleo diferenciador
+    F0 Fundamentos                     :f0, 2027-01-01, 2027-03-31
+    F1 Pánico y telemetría (MVP)       :crit, f1, 2027-04-01, 2027-09-30
+    F2 Detección, evidencias y DR      :crit, f2, 2027-08-01, 2028-02-29
+    section Ola 2 · Capacidades digitales
+    F3 Venta digital                   :f3, 2027-12-01, 2028-08-31
+    F4 Plan Plus                       :f4, 2028-06-01, 2029-03-31
+    section Ola 3 · Escala y optimización
+    F5 Escala a 20.000 camiones        :f5, 2029-03-01, 2029-12-31
+    section Hitos
+    Piloto en modo sombra              :milestone, m1, 2027-07-01, 0d
+    Simulacro de failover regional     :milestone, m2, 2028-01-15, 0d
+    Primer contrato firmado online     :milestone, m3, 2028-06-01, 0d
+    Plan Plus completo                 :milestone, m4, 2029-03-31, 0d
+      </div></div></div>
+    </figure>
+
+    <h3 class="subsection-title" id="fases">Fases, dependencias y criterios de salida</h3>
+    <p class="section-lead">Cada fase termina cuando se cumplen sus criterios de salida, medidos con los atributos de calidad de la <a href="calidad.html">página de calidad</a>.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Fase</th><th>Meses</th><th>Alcance</th><th>Depende de</th><th>Criterios de salida</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>F0 · Fundamentos</strong></td>
+            <td>1-3</td>
+            <td>Landing zone en East US 2 y Central US, IaC, CI/CD, identidad y observabilidad base. Simulador de dispositivos para pruebas de carga. Cierre de los <code>[Validar]</code> que bloquean la construcción.</td>
+            <td>Aprobación de los ADRs (hoy <em>Propuesto</em>)</td>
+            <td>Entorno reproducible por IaC en ambas regiones. Simulador capaz de generar 10.000 msg/s (RS-04). Resueltos: emparejamiento de regiones para Geo-Replication, proveedor <code>Microsoft.DurableTask</code>, agregador SMS en Colombia y trámite ante la SIC (<a href="requisitos.html#S-09">S-09</a>, <a href="requisitos.html#S-12">S-12</a>).</td>
+          </tr>
+          <tr>
+            <td><strong>F1 · Pánico y telemetría (MVP)</strong></td>
+            <td>4-9</td>
+            <td>Emergency Intake API, Service Bus Premium, Dispatcher, Incident Service, Orquestador con catálogo de playbooks, Response Adapters y consola del operador. Ingesta de telemetría (IoT Hub, Event Hubs) y estado «último conocido» en Redis. Firmware del TCU con mTLS, store &amp; forward y SMS de respaldo.</td>
+            <td>F0 · cambios en el firmware del gateway (<a href="requisitos.html#S-02">S-02</a>)</td>
+            <td>QA-01: playbook iniciado en p99 ≤ 3 s. QA-05: cero pánicos perdidos en las pruebas de falla de red. QA-02: 5.000 msg/s durante 5 min con lag ≤ 30 s. Piloto en modo sombra junto a la central actual (hito de julio de 2027).</td>
+          </tr>
+          <tr>
+            <td><strong>F2 · Detección, evidencias y DR</strong></td>
+            <td>8-14</td>
+            <td>Reglas de geocercas, umbrales y detenciones (Stream Analytics y contenedores). Clips de evento y video en vivo bajo demanda con cadena de custodia. ADX y data lake. Región secundaria con warm standby del carril de emergencia.</td>
+            <td>F1 (ingesta y consola)</td>
+            <td>QA-04: anomalía detectada en ≤ 15 s. QA-07: acceso a video auditado. QA-03: simulacro de failover con RTO 5-15 min y RPO 0 en pánicos <code>[Validar en simulacro]</code>. QA-11: nuevo tipo de emergencia sin despliegue en ≤ 1 día.</td>
+          </tr>
+          <tr>
+            <td><strong>F3 · Venta digital</strong></td>
+            <td>12-20</td>
+            <td>Portal responsive/PWA de contratación. Integración con KYC, riesgo, firma electrónica, facturación DIAN y pasarela de pagos. Reglas parametrizables y aprobación del Manager para más de 50 vehículos. Activación del tenant, suscripción y agenda de instalación.</td>
+            <td>F0 · Entra External ID · Durable (reutiliza ADR-005)</td>
+            <td>QA-09: contratación en ≤ 15 min con auto-aprobación. Flujo de más de 50 vehículos con firma electrónica del Manager. Primer contrato firmado online (hito de junio de 2028). Reglas de aprobación validadas por negocio (<a href="requisitos.html#S-11">S-11</a>).</td>
+          </tr>
+          <tr>
+            <td><strong>F4 · Plan Plus</strong></td>
+            <td>18-27</td>
+            <td>Estadísticas diarias, mensuales y anuales (vistas materializadas de ADX exportadas a Azure SQL). Dashboards propios y Power BI Embedded. Configuración de alertas, usuarios y roles, módulo financiero con facturas y pagos.</td>
+            <td>F2 (datos) · F3 (cuentas y facturación)</td>
+            <td>QA-10: p95 ≤ 3 s con ~1.500 usuarios concurrentes. QA-14: aislamiento entre clientes verificado. R-09 a R-12 cubiertos de extremo a extremo.</td>
+          </tr>
+          <tr>
+            <td><strong>F5 · Escala y optimización</strong></td>
+            <td>27-36</td>
+            <td>Flota de 20.000 camiones, reservas de capacidad tras la prueba de carga, FinOps por camión, app multiplataforma si hay evidencia de uso, y evaluación de Fabric RTI y AKS.</td>
+            <td>F2 · F4 · resultados de la prueba de carga (RS-04)</td>
+            <td>QA-08: crecimiento por unidades, sin rediseño. QA-13: costo por camión por mes visible y dentro de ≈ 1-1,5 USD. Pico de diseño de 10.000 msg/s probado.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="subsection-title" id="priorizacion">Por qué este orden</h3>
+    <ul>
+      <li><strong>Emergencias primero (P1).</strong> Es lo que el brief define como reto central y lo que más reputación arriesga. Ninguna otra carga puede degradarlo, así que se construye y se prueba antes de agregar tráfico de negocio.</li>
+      <li><strong>Telemetría con el mismo MVP.</strong> La consola y la detección necesitan el estado «último conocido», y la prueba de carga necesita el pipeline real.</li>
+      <li><strong>Venta digital antes que Plan Plus.</strong> La venta crea los clientes, las cuentas y la suscripción que Plan Plus usa. También reduce la dependencia de la oficina, driver D2 de la <a href="vision.html">visión</a>.</li>
+      <li><strong>Commodity al final de cada ola.</strong> KYC, firma, pagos y DIAN se integran como adaptadores cuando el flujo que los necesita está listo (<a href="adrs.html#adr-011">ADR-011</a>, <a href="adrs.html#adr-014">ADR-014</a>).</li>
+    </ul>
+
+    <h3 class="subsection-title" id="build-buy">Construir o comprar por fase</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Fase</th><th>Se construye (diferenciador)</th><th>Se compra o se usa gestionado</th><th>ADR</th></tr></thead>
+        <tbody>
+          <tr><td>F0</td><td>IaC y plantillas de servicio</td><td>Azure Landing Zone, Key Vault, Front Door, API Management, Entra External ID</td><td>ADR-001, ADR-009</td></tr>
+          <tr><td>F1</td><td>Intake API, Dispatcher, Incident Service, Orquestador y catálogo de playbooks, consola, firmware del TCU</td><td>IoT Hub, Service Bus Premium, Event Hubs, Cosmos DB, Redis, SignalR, agregador SMS</td><td>ADR-002, ADR-003, ADR-005, ADR-006</td></tr>
+          <tr><td>F2</td><td>Reglas de detección, servicio de evidencias y cadena de custodia</td><td>Stream Analytics, ADX, ADLS, Blob inmutable, servidor TURN para WebRTC</td><td>ADR-004, ADR-007, ADR-008, ADR-012</td></tr>
+          <tr><td>F3</td><td>Reglas de aprobación, flujo de originación, suscripción</td><td>KYC y biometría, centrales de riesgo, firma electrónica, pasarela, facturación DIAN</td><td>ADR-009, ADR-010, ADR-011, ADR-014</td></tr>
+          <tr><td>F4</td><td>Servicio de analítica y dashboards del Plan Plus, preferencias de alertas</td><td>Azure SQL, Power BI Embedded, proveedores de email y push</td><td>ADR-007, ADR-013</td></tr>
+          <tr><td>F5</td><td>Automatización FinOps y observabilidad por camión</td><td>Reservas de capacidad, y si se justifica Fabric RTI o AKS</td><td>ADR-004, ADR-006</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="subsection-title" id="evolucion">Evolución de la plataforma y qué la dispara</h3>
+    <p class="section-lead">La arquitectura inicial no adopta estas opciones. Cada una se activa por una condición medible, no por fecha.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Evolución</th><th>Condición que la dispara</th><th>Origen</th></tr></thead>
+        <tbody>
+          <tr><td>IoT Hub de S2 a S3</td><td>Más de ~1.000 msg/s sostenidos (≈ 10.000 camiones con 1 mensaje cada 10 s)</td><td>RS-03, S-03</td></tr>
+          <tr><td>Reservas de capacidad de 1 a 3 años</td><td>Solo después de la prueba de carga y con el costo base estable</td><td>RS-04, Sizing</td></tr>
+          <tr><td>Fabric Real-Time Intelligence</td><td>La analítica avanzada del Plan Plus supera lo que dan ADX y las vistas materializadas, o se necesita exploración libre por parte de los clientes</td><td>ADR-004, ADR-013</td></tr>
+          <tr><td>AKS en lugar de Container Apps</td><td>La escala o el control de red exigen más que Container Apps</td><td>ADR-006</td></tr>
+          <tr><td>App multiplataforma sobre la PWA</td><td>Métricas de uso que justifiquen capacidades nativas que la PWA no ofrece <code>[Validar]</code></td><td>ADR-010</td></tr>
+          <tr><td>Durable Task Scheduler con DR nativo</td><td>Que el DR nativo salga de preview y se valide su SKU</td><td>ADR-005</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="subsection-title" id="equipo">Equipo necesario (orden de magnitud)</h3>
+    <div class="callout">
+      <span class="tag tag-sup">Supuesto</span> <a href="requisitos.html#S-19">S-19</a>. Personas dedicadas por fase, redondeadas. El equipo domina Azure y .NET o Java con contenedores (<a href="requisitos.html#S-14">S-14</a>).
+      Es una estimación de dimensionamiento <code>[Validar con CCS y con el mercado]</code>, no un plan de contratación.
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Rol</th><th>F0</th><th>F1</th><th>F2</th><th>F3</th><th>F4</th><th>F5</th></tr></thead>
+        <tbody>
+          <tr><td>Arquitecto de soluciones / líder técnico</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td></tr>
+          <tr><td>Desarrolladores backend</td><td>1-2</td><td>3-4</td><td>3-4</td><td>3-4</td><td>3-4</td><td>2-3</td></tr>
+          <tr><td>Firmware y gateway (TCU)</td><td>—</td><td>2</td><td>1-2</td><td>—</td><td>—</td><td>1</td></tr>
+          <tr><td>Frontend y UX</td><td>—</td><td>1</td><td>1</td><td>2-3</td><td>2-3</td><td>1-2</td></tr>
+          <tr><td>Datos (streaming y analítica)</td><td>—</td><td>1</td><td>2</td><td>—</td><td>2</td><td>1</td></tr>
+          <tr><td>DevOps / SRE</td><td>2</td><td>1-2</td><td>2</td><td>1</td><td>1</td><td>1-2</td></tr>
+          <tr><td>QA y pruebas de rendimiento</td><td>1</td><td>1-2</td><td>1-2</td><td>1-2</td><td>1-2</td><td>1</td></tr>
+          <tr><td>Producto y analista de negocio</td><td>1</td><td>1</td><td>1</td><td>1-2</td><td>1-2</td><td>1</td></tr>
+          <tr><td>Seguridad y cumplimiento (parcial)</td><td>0,5</td><td>0,5</td><td>0,5</td><td>0,5</td><td>0,5</td><td>0,5</td></tr>
+          <tr><td><strong>Total aproximado</strong></td><td><strong>5-8</strong></td><td><strong>11-15</strong></td><td><strong>12-16</strong></td><td><strong>10-15</strong></td><td><strong>12-17</strong></td><td><strong>10-13</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="footnotes">Las fases F1-F2 y F3-F4 se solapan, por lo que el equipo total simultáneo es menor que la suma de las columnas si se comparten roles. El equipo de la central (operadores y capacitación) es del negocio y no se cuenta aquí.</p>
+
+    <h3 class="subsection-title" id="costos">Costo estimado por fase</h3>
+    <div class="callout">
+      El anexo de <a href="sizing.html#costos">Sizing</a> solo cotiza la plataforma a escala plena (20.000 camiones, 2 regiones):
+      <strong>≈ 19.000-30.000 USD/mes, o ≈ 1-1,5 USD por camión al mes</strong>, a precio de lista y sin reservas <code>[Validar con Azure Pricing Calculator]</code>.
+      Por eso la tabla muestra qué componentes se activan en cada fase y su referencia a escala plena. El costo real de cada fase es menor y depende de la flota
+      conectada en ese momento; no se inventa una cifra por fase.
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Fase</th><th>Componentes que se activan</th><th>Referencia a escala plena (USD/mes, Sizing)</th><th>Costo en la fase</th></tr></thead>
+        <tbody>
+          <tr><td>F0</td><td>Borde y seguridad, observabilidad base</td><td>Borde 1.000-1.500 · Observabilidad 1.000-3.000</td><td><code>[Validar]</code> bajo, sin flota</td></tr>
+          <tr><td>F1</td><td>IoT Hub (S2 al inicio), Event Hubs, Service Bus Premium, Container Apps, Cosmos DB, Redis</td><td>IoT Hub S3 ≈ 5.000 · Event Hubs 1.000-1.500 · Service Bus ≈ 1.400 · Container Apps 2.500-4.500 · Cosmos 800-1.500 · Redis 300-600</td><td><code>[Validar]</code> el costo fijo de Service Bus Premium pesa con flota pequeña (RS-03)</td></tr>
+          <tr><td>F2</td><td>Stream Analytics, ADX, ADLS, región secundaria</td><td>Stream Analytics 500-1.000 · ADX 4.000-7.000 · ADLS 600-1.200</td><td><code>[Validar]</code> ADX es el mayor ítem individual del anexo</td></tr>
+          <tr><td>F3</td><td>Azure SQL, servicios de negocio, adaptadores a proveedores</td><td>Azure SQL 800-1.500 · proveedores por transacción (no incluidos en el anexo)</td><td><code>[Validar]</code> tarifas de KYC, firma, DIAN y pasarela</td></tr>
+          <tr><td>F4</td><td>Agregados del Plan Plus, Power BI Embedded</td><td>Incluido en Azure SQL y ADX · licencias de Power BI Embedded no incluidas</td><td><code>[Validar]</code></td></tr>
+          <tr><td>F5</td><td>Escala a 20.000 camiones, reservas</td><td>Total ≈ 19.000-30.000 · ≈ 1-1,5 USD/camión/mes</td><td>Las reservas bajan el costo fijo, solo tras RS-04</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="footnotes">No incluye datos celulares, hardware del gateway, el agregador SMS, licencias ni el costo del equipo (ver Sizing).</p>
+
+    <h3 class="subsection-title" id="riesgos">Riesgos principales del programa</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Riesgo</th><th>Efecto</th><th>Mitigación</th><th>Origen</th></tr></thead>
+        <tbody>
+          <tr><td>El firmware del gateway debe cambiar para enviar el pánico por mTLS, con store &amp; forward y SMS</td><td>Retrasa F1 y la medición de QA-01 y QA-05</td><td>Empezar el firmware en F0, simulador de TCU y piloto en modo sombra</td><td>S-02, ADR-003</td></tr>
+          <tr><td>El traffic shaping de IoT Hub agrega latencia al pánico</td><td>QA-01 en riesgo</td><td>Carril prioritario fuera de IoT Hub, con IoT Hub y SMS como respaldo</td><td>RS-02</td></tr>
+          <tr><td>Reconexión masiva tras una caída de red celular</td><td>Pico por encima de 10.000 msg/s</td><td>Jitter y backoff en el firmware, replay con baja prioridad</td><td>RS-01</td></tr>
+          <tr><td>Cifras de RU y compresión estimadas</td><td>Costo y capacidad mal calculados</td><td>Prueba de carga en F1 antes de comprometer reservas</td><td>RS-04</td></tr>
+          <tr><td>Sin agregador SMS con cobertura en Colombia, y sin API única de autoridades</td><td>Respaldo del pánico y notificación incompletos</td><td>Elegir proveedor en F0, voz automatizada y escalamiento a operador</td><td>S-09</td></tr>
+          <tr><td>Transferencia internacional de datos personales a Estados Unidos</td><td>Riesgo regulatorio ante la SIC</td><td>Gestionar el trámite en F0, valorar una región alterna si no procede</td><td>S-12, C-02</td></tr>
+          <tr><td>RPO de Azure SQL de 15 min no se cumple con geo-restore</td><td>Plan Plus y venta con RPO mayor</td><td>Failover group o geo-replicación activa si negocio lo exige <code>[Validar]</code></td><td>Despliegue, ADR-012</td></tr>
+          <tr><td>DR nativo de Durable Task Scheduler en preview</td><td>Reanudación de incidentes en vuelo</td><td>Scheduler propio en la secundaria y reinicio desde el Incident Service</td><td>ADR-005</td></tr>
+          <tr><td>Dependencia de proveedores (KYC, riesgo, firma, DIAN, pasarela)</td><td>Retrasos y costo por transacción</td><td>Adaptadores desacoplados, un segundo proveedor identificado para los críticos</td><td>ADR-011, ADR-014</td></tr>
+          <tr><td>Adopción de los playbooks por los operadores de la central</td><td>El valor de F1 no se materializa</td><td>Modo sombra, capacitación y operador siempre en el ciclo de decisión</td><td>S-08</td></tr>
+          <tr><td>Los ADRs siguen en estado Propuesto</td><td>Rehacer trabajo si cambian decisiones</td><td>Aprobar el checkpoint C4 L1/L2 antes de F0</td><td>Estado del proyecto</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="subsection-title" id="validar">Pendientes y supuestos nuevos</h3>
+    <ul>
+      <li><a href="requisitos.html#S-18">S-18</a>: calendario de 36 meses en seis fases, con arranque ilustrativo en enero de 2027.</li>
+      <li><a href="requisitos.html#S-19">S-19</a>: equipo de 5 a 17 personas según la fase.</li>
+      <li><code>[Validar]</code> Costos por fase con la Azure Pricing Calculator una vez conocida la flota por fase.</li>
+      <li><code>[Validar]</code> Tamaño y ritmo de crecimiento real de la flota; el brief no lo da (<a href="requisitos.html#S-01">S-01</a>).</li>
+    </ul>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div>© Pragma · Evaluación de arquitectura de soluciones — Proyecto CCS</div>
+  <div><a href="index.html">← Volver al inicio</a></div>
+</footer>
+
+<script src="vendor/mermaid.min.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

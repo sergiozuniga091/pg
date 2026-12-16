@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Estado del proyecto · CCS Arquitectura</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<header class="site-header">
+  <a class="brand" href="index.html"><span class="dot"></span> Pragma · Arquitectura CCS</a>
+  <button class="nav-toggle" aria-label="Abrir menú">&#9776;</button>
+  <nav class="main-nav">
+    <a href="index.html">Inicio</a>
+    <div class="nav-group">
+      <button class="nav-group-label" type="button">Negocio <span class="caret">▾</span></button>
+      <div class="nav-dropdown">
+        <a href="brief.html">Brief</a>
+        <a href="requisitos.html">Requisitos</a>
+        <a href="vision.html">Visión</a>
+        <a href="metodologia.html">Metodología</a>
+      </div>
+    </div>
+    <div class="nav-group">
+      <button class="nav-group-label" type="button">Arquitectura <span class="caret">▾</span></button>
+      <div class="nav-dropdown">
+        <a href="c4.html">C4</a>
+        <a href="secuencia.html">Secuencia</a>
+        <a href="despliegue.html">Despliegue</a>
+        <a href="calidad.html">Calidad</a>
+        <a href="sizing.html">Sizing</a>
+      </div>
+    </div>
+    <div class="nav-group">
+      <button class="nav-group-label" type="button">Decisiones <span class="caret">▾</span></button>
+      <div class="nav-dropdown">
+        <a href="adrs.html">ADRs</a>
+        <a href="arc42.html">arc42</a>
+        <a href="trazabilidad.html">Trazabilidad</a>
+      </div>
+    </div>
+    <div class="nav-group">
+      <button class="nav-group-label" type="button">Entrega <span class="caret">▾</span></button>
+      <div class="nav-dropdown">
+        <a href="roadmap.html">Roadmap</a>
+        <a href="guion.html">Guion</a>
+        <a href="presentacion.html">Presentación</a>
+      </div>
+    </div>
+    <div class="nav-group">
+      <button class="nav-group-label active" type="button">Más <span class="caret">▾</span></button>
+      <div class="nav-dropdown">
+        <a href="conceptos-clave.html">Conceptos clave</a>
+        <a href="estado.html" class="active">Estado</a>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<div class="page-banner">
+  <div class="section-inner">
+    <div class="crumb"><a href="index.html">Inicio</a> / Estado del proyecto</div>
+    <h1>Estado del proyecto</h1>
+    <p>
+      Las secciones marcadas como <span class="badge badge-pendiente">Pendiente</span> aún no
+      tienen contenido fuente y se mostrarán como "en construcción" hasta que se redacten.
+    </p>
+  </div>
+</div>
+
+<section class="section bg-white">
+  <div class="section-inner">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>#</th><th>Entregable</th><th>Estado</th></tr></thead>
+        <tbody>
+          <tr><td>A</td><td>Requerimientos y sizing</td><td><span class="badge badge-listo">Listo</span></td></tr>
+          <tr><td>B</td><td>Atributos de calidad (utility tree)</td><td><span class="badge badge-listo">Listo</span></td></tr>
+          <tr><td>1</td><td>Visión de negocio</td><td><span class="badge badge-listo">Listo</span></td></tr>
+          <tr><td>2</td><td>C4 L1 — Contexto</td><td><span class="badge badge-revision">En revisión</span></td></tr>
+          <tr><td>3</td><td>C4 L2 — Contenedores</td><td><span class="badge badge-revision">En revisión</span></td></tr>
+          <tr><td>4</td><td>Índice de ADRs</td><td><span class="badge badge-propuesto">Propuesto</span></td></tr>
+          <tr><td>5</td><td><a href="arc42.html">Documento arc42</a></td><td><span class="badge badge-revision">En revisión</span></td></tr>
+          <tr><td>6</td><td><a href="secuencia.html">Diagramas de secuencia</a> y <a href="despliegue.html">despliegue</a></td><td><span class="badge badge-revision">En revisión</span></td></tr>
+          <tr><td>7</td><td><a href="roadmap.html">Roadmap</a>, <a href="guion.html">guion</a> y <a href="presentacion.html">presentación</a> (<a href="presentacion.marp.md">Marp</a>)</td><td><span class="badge badge-propuesto">Propuesto</span></td></tr>
+          <tr><td>8</td><td><a href="trazabilidad.html">Matriz de trazabilidad</a></td><td><span class="badge badge-revision">En revisión</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout">
+      Los diagramas de secuencia y de despliegue, el <a href="arc42.html">documento arc42</a> y la
+      <a href="trazabilidad.html">matriz de trazabilidad</a> ya están publicados y en revisión. El índice de ADRs
+      pasa a "Aceptado" solo cuando se apruebe el checkpoint de C4 L1/L2; el documento arc42 (sección 5) queda
+      pendiente de ese mismo documento final.
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div>© Pragma · Evaluación de arquitectura de soluciones — Proyecto CCS</div>
+  <div><a href="index.html">← Volver al inicio</a></div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,25 @@
+@startgantt Deck_Roadmap_Gantt
+
+skinparam defaultFontName Segoe UI
+Project starts 2027-01-01
+printscale quarterly
+
+-- Ola 1 · Núcleo diferenciador --
+[F0 Fundamentos] as [F0] starts 2027-01-01 and ends 2027-03-31
+[F0 Fundamentos] is colored in #7F8C8D
+[F1 Pánico y telemetría MVP] as [F1] starts 2027-04-01 and ends 2027-09-30
+[F1 Pánico y telemetría MVP] is colored in #C0392B
+[F2 Detección, evidencias y DR] as [F2] starts 2027-08-01 and ends 2028-02-29
+[F2 Detección, evidencias y DR] is colored in #C0392B
+
+-- Ola 2 · Capacidades digitales --
+[F3 Venta digital] as [F3] starts 2027-12-01 and ends 2028-08-31
+[F3 Venta digital] is colored in #E67E22
+[F4 Plan Plus] as [F4] starts 2028-06-01 and ends 2029-03-31
+[F4 Plan Plus] is colored in #E67E22
+
+-- Ola 3 · Escala y optimización --
+[F5 Escala a 20.000 camiones] as [F5] starts 2029-03-01 and ends 2029-12-31
+[F5 Escala a 20.000 camiones] is colored in #0B1F3A
+
+@endgantt

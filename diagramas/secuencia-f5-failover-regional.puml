@@ -1,0 +1,39 @@
+@startuml F5_Failover_regional
+
+skinparam shadowing false
+skinparam defaultFontName Segoe UI
+skinparam ArrowColor #333333
+skinparam sequenceParticipantBorderColor #888888
+skinparam sequenceParticipantBackgroundColor #F5F9FF
+skinparam sequenceLifeLineBorderColor #AAAAAA
+skinparam noteBackgroundColor #FFFBE6
+skinparam noteBorderColor #D8C376
+
+autonumber
+
+participant "Azure Monitor" as MON
+participant "Guardia SRE" as SRE
+participant "Traffic Manager" as TM
+participant "Service Bus (geo-replicación)" as SB
+participant "Cosmos DB" as COS
+participant "Container Apps secundaria" as ACA
+participant "Device Provisioning Service" as DPS
+participant "TCU" as TCU
+
+MON -> SRE : Alerta de región primaria degradada
+SRE -> SRE : Decidir conmutación según el runbook
+SRE -> TM : Desviar la Intake API a la región secundaria
+note over TM : Efecto en segundos
+note over TM, ACA : Hasta la promoción la Intake secundaria guarda cada pánico en una cola de contingencia local
+SRE -> SB : Promoción forzada de la réplica
+SB --> SRE : Secundaria como primaria (RPO 0)
+ACA -> SB : Drenar la cola de contingencia (dedup por eventId)
+SRE -> COS : Conmutar región de escritura [Validar manual o automática]
+SRE -> ACA : Escalar réplicas y reanudar el Dispatcher
+ACA -> COS : Reanudar incidentes en vuelo con idempotencia (incidentId y acción)
+TCU -> DPS : Re-aprovisionamiento hacia el IoT Hub secundario
+SRE -> ACA : Prueba sintética de pánico de punta a punta
+SRE --> MON : Cierre de la conmutación
+note over MON, TCU : RTO objetivo 5 a 15 min [Validar en simulacro]
+
+@enduml

@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Visión de negocio · CCS Arquitectura</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<header class="site-header">
+  <a class="brand" href="index.html"><span class="dot"></span> Pragma · Arquitectura CCS</a>
+  <button class="nav-toggle" aria-label="Abrir menú">&#9776;</button>
+  <nav class="main-nav">
+    <a href="index.html">Inicio</a>
+    <div class="nav-group">
+      <button class="nav-group-label active" type="button">Negocio <span class="caret">▾</span></button>
+      <div class="nav-dropdown">
+        <a href="brief.html">Brief</a>
+        <a href="requisitos.html">Requisitos</a>
+        <a href="vision.html" class="active">Visión</a>
+        <a href="metodologia.html">Metodología</a>
+      </div>
+    </div>
+    <div class="nav-group">
+      <button class="nav-group-label" type="button">Arquitectura <span class="caret">▾</span></button>
+      <div class="nav-dropdown">
+        <a href="c4.html">C4</a>
+        <a href="secuencia.html">Secuencia</a>
+        <a href="despliegue.html">Despliegue</a>
+        <a href="calidad.html">Calidad</a>
+        <a href="sizing.html">Sizing</a>
+      </div>
+    </div>
+    <div class="nav-group">
+      <button class="nav-group-label" type="button">Decisiones <span class="caret">▾</span></button>
+      <div class="nav-dropdown">
+        <a href="adrs.html">ADRs</a>
+        <a href="arc42.html">arc42</a>
+        <a href="trazabilidad.html">Trazabilidad</a>
+      </div>
+    </div>
+    <div class="nav-group">
+      <button class="nav-group-label" type="button">Entrega <span class="caret">▾</span></button>
+      <div class="nav-dropdown">
+        <a href="roadmap.html">Roadmap</a>
+        <a href="guion.html">Guion</a>
+        <a href="presentacion.html">Presentación</a>
+      </div>
+    </div>
+    <div class="nav-group">
+      <button class="nav-group-label" type="button">Más <span class="caret">▾</span></button>
+      <div class="nav-dropdown">
+        <a href="conceptos-clave.html">Conceptos clave</a>
+        <a href="estado.html">Estado</a>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<div class="page-banner">
+  <div class="section-inner">
+    <div class="crumb"><a href="index.html">Inicio</a> / Visión de negocio</div>
+    <h1>Visión y arquitectura de negocio</h1>
+    <p>
+      Llevar a CCS de una central que solo envía alertas en casos específicos y una venta presencial,
+      a una plataforma que atiende emergencias en segundos, vende 100 % online y genera ingresos
+      recurrentes con el Plan Plus, usando los datos que sus camiones ya envían.
+    </p>
+  </div>
+</div>
+
+<section class="section bg-white">
+  <div class="section-inner">
+    <p class="legend">
+      Audiencia principal: CEO (<a href="brief.html#tener-presente">brief §4</a>). Origen del contenido:
+      <span class="tag tag-req">Req</span> literal del brief · <span class="tag tag-inf">Inferido</span> se deduce del brief o de la regulación ·
+      <span class="tag tag-sup">Supuesto</span> propuesta del arquitecto, a validar con CCS.
+    </p>
+
+    <h3 class="subsection-title" id="as-is-to-be">AS-IS → TO-BE</h3>
+    <p>El AS-IS es lo que el <a href="brief.html#contexto">brief §2</a> describe hoy; el TO-BE es lo que pide el <a href="brief.html#reto">§3</a>.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Dimensión</th><th>AS-IS (brief §2)</th><th>TO-BE (brief §3)</th><th>Origen</th></tr></thead>
+        <tbody>
+          <tr><td>Dispositivos</td><td>Sensores de localización, velocidad, dirección, carga, temperatura, detenciones y accidentes; 2 cámaras y botón de pánico <strong>ya instalados</strong></td><td>Se reutiliza el hardware; el gateway tiene identidad única, <em>store &amp; forward</em> y DVR a bordo</td><td><span class="tag tag-req">Req</span> AS-IS · <span class="tag tag-sup">Supuesto</span> <a class="ref" href="requisitos.html#S-02">S-02</a></td></tr>
+          <tr><td>Emergencias</td><td>La central consolida señales, analiza estados e informa a autoridades, socorro y propietario; el tiempo depende del operador</td><td><strong>Playbooks automáticos por tipo de emergencia</strong> (las "acciones programadas" del brief), en paralelo y en segundos; el operador supervisa</td><td><span class="tag tag-req">Req</span> <a class="ref" href="requisitos.html#R-01">R-01</a> <a class="ref" href="requisitos.html#R-02">R-02</a> · <span class="tag tag-sup">Supuesto</span> tiempo AS-IS</td></tr>
+          <tr><td>Capacidad</td><td>Sin garantía explícita ante picos</td><td><strong>5.000 señales/s durante 5 min</strong>, dimensionado a 10.000/s (holgura 2x) para una flota de 20.000 camiones</td><td><span class="tag tag-req">Req</span> <a class="ref" href="requisitos.html#R-03">R-03</a> · <span class="tag tag-sup">Supuesto</span> <a class="ref" href="requisitos.html#S-01">S-01</a></td></tr>
+          <tr><td>Venta</td><td>Presencial en oficina: revisión de identidad e ingresos, reglas de negocio y firma del Manager para más de 50 vehículos</td><td><strong>Autoservicio online</strong> (app o portal responsive) con las mismas reglas automatizadas; el Manager firma electrónicamente solo si son más de 50 vehículos</td><td><span class="tag tag-req">Req</span> <a class="ref" href="requisitos.html#R-06">R-06</a> <a class="ref" href="requisitos.html#R-07">R-07</a> <a class="ref" href="requisitos.html#R-08">R-08</a> · <span class="tag tag-inf">Inferido</span> firma electrónica</td></tr>
+          <tr><td>Valor para el cliente</td><td>"El sistema solo es utilizado para enviar alertas en casos específicos"</td><td><strong>Plan Plus</strong>: estadísticas diarias/mensuales/anuales, alertas configurables, facturas y pagos online, usuarios y roles</td><td><span class="tag tag-req">Req</span> <a class="ref" href="requisitos.html#R-09">R-09</a>…<a class="ref" href="requisitos.html#R-12">R-12</a></td></tr>
+          <tr><td>Datos</td><td>Se usan para alertar</td><td><strong>Activo de negocio</strong>: histórico analítico de 13 meses + data lake de 5 años</td><td><span class="tag tag-sup">Supuesto</span> <a class="ref" href="requisitos.html#S-13">S-13</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="subsection-title" id="drivers">Drivers de negocio</h3>
+    <p class="legend">Cada driver nace de una necesidad del brief. Los KPI son <span class="tag tag-sup">Supuesto</span> a acordar con CCS.</p>
+    <div class="cards-grid">
+      <div class="card"><span class="icon">🚨</span><h4>D1 · Proteger vidas y carga</h4><p>Reducir el tiempo de respuesta ante emergencias. KPI: señal → primeras notificaciones automáticas ≤ 10 s. Es la meta de negocio de <a href="calidad.html#QA-01">QA-01</a>, que además exige el inicio del playbook en p99 ≤ 3 s.</p><p class="trace">Brief: <a class="ref" href="requisitos.html#R-01">R-01</a> <a class="ref" href="requisitos.html#R-02">R-02</a> <a class="ref" href="requisitos.html#R-13">R-13</a></p></div>
+      <div class="card"><span class="icon">💳</span><h4>D2 · Crecer sin oficinas</h4><p>Llevar la venta a canales digitales. KPI: % de contratos firmados online; tiempo de solicitud a contrato.</p><p class="trace">Brief: <a class="ref" href="requisitos.html#R-06">R-06</a> <a class="ref" href="requisitos.html#R-07">R-07</a> <a class="ref" href="requisitos.html#R-08">R-08</a></p></div>
+      <div class="card"><span class="icon">📊</span><h4>D3 · Nuevos ingresos recurrentes</h4><p>Lanzar el Plan Plus que los clientes ya piden. KPI: % de clientes en Plus; ARPU (ingreso promedio mensual por cliente).</p><p class="trace">Brief: <a class="ref" href="requisitos.html#R-09">R-09</a> <a class="ref" href="requisitos.html#R-10">R-10</a> <a class="ref" href="requisitos.html#R-11">R-11</a> <a class="ref" href="requisitos.html#R-12">R-12</a></p></div>
+      <div class="card"><span class="icon">⚙️</span><h4>D4 · Eficiencia operativa</h4><p>Automatizar el análisis de "todos los estados recibidos" y las acciones repetitivas de la central. KPI: incidentes atendidos por operador y turno.</p><p class="trace">Brief: <a class="ref" href="requisitos.html#R-03">R-03</a> <a class="ref" href="requisitos.html#R-04">R-04</a></p></div>
+      <div class="card"><span class="icon">🔐</span><h4>D5 · Confianza y cumplimiento</h4><p>Proteger el video de cabina y los datos personales; facturar conforme a la DIAN. KPI: 0 incidentes de privacidad; 100 % de facturas validadas.</p><p class="trace">Brief: <a class="ref" href="requisitos.html#R-05">R-05</a> <a class="ref" href="requisitos.html#R-11">R-11</a> · <a class="ref" href="requisitos.html#C-02">C-02</a> <a class="ref" href="requisitos.html#C-03">C-03</a></p></div>
+    </div>
+
+    <h3 class="subsection-title" id="stakeholders">Stakeholders</h3>
+    <p class="legend"><span class="tag tag-req">Req</span> el brief los nombra · <span class="tag tag-inf">Inferido</span> el brief no los nombra, pero su existencia se deduce del texto · <span class="tag tag-sup">Supuesto</span> los agrega el arquitecto.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Stakeholder</th><th>Preocupación principal</th><th>Origen en el brief</th><th>Dónde se atiende</th></tr></thead>
+        <tbody>
+          <tr><td>CEO / Manager</td><td>Crecimiento, ingresos Plus, riesgo reputacional ante una emergencia mal atendida</td><td><span class="tag tag-req">Req</span> Audiencia (<a href="brief.html#tener-presente">§4</a>); firma &gt; 50 vehículos (<a class="ref" href="requisitos.html#R-07">R-07</a>); quiere el Plan Plus</td><td>Esta página, <a href="calidad.html#QA-01">QA-01</a></td></tr>
+          <tr><td>Arquitecto de soluciones</td><td>Solidez técnica, escalabilidad, decisiones justificadas</td><td><span class="tag tag-req">Req</span> Audiencia (<a href="brief.html#tener-presente">§4</a>)</td><td><a href="c4.html">C4</a>, <a href="calidad.html">Calidad</a>, <a href="sizing.html">Sizing</a>, <a href="adrs.html">ADRs</a></td></tr>
+          <tr><td>Prospecto (nuevo cliente)</td><td>Contratar rápido y sin ir a una oficina</td><td><span class="tag tag-req">Req</span> <a class="ref" href="requisitos.html#R-06">R-06</a> <a class="ref" href="requisitos.html#R-08">R-08</a></td><td><a href="#vs-2">VS-2</a>, <a href="adrs.html#adr-014">ADR-014</a></td></tr>
+          <tr><td>Cliente Plan Plus (3 roles)</td><td>Ver su flota, configurar alertas y usuarios, comprar y pagar</td><td><span class="tag tag-req">Req</span> <a class="ref" href="requisitos.html#R-09">R-09</a>…<a class="ref" href="requisitos.html#R-12">R-12</a></td><td><a href="#vs-3">VS-3</a>, <a href="#roles">Roles</a></td></tr>
+          <tr><td>Autoridades, socorro y propietario</td><td>Información precisa y accionable (ubicación, tipo, evidencias)</td><td><span class="tag tag-req">Req</span> <a class="ref" href="requisitos.html#R-02">R-02</a></td><td><a href="#vs-1">VS-1</a>, <a class="ref" href="requisitos.html#S-09">S-09</a></td></tr>
+          <tr><td>Operador de la central</td><td>Ver todo en un solo lugar, recibir guía de acción, no saturarse</td><td><span class="tag tag-inf">Inferido</span> El brief dice que en la central "se analizan" los estados, sin decir quién; se asume que hay personas supervisando</td><td><a href="#vs-1">VS-1</a></td></tr>
+          <tr><td>Conductor</td><td>Ser atendido rápido; privacidad en la cabina</td><td><span class="tag tag-inf">Inferido</span> No se nombra, pero es quien presiona el pánico (<a class="ref" href="requisitos.html#R-13">R-13</a>) y quien graba la cámara de cabina (<a class="ref" href="requisitos.html#R-05">R-05</a>)</td><td><a href="calidad.html#QA-01">QA-01</a>, <a href="calidad.html#QA-05">QA-05</a>, <a href="calidad.html#QA-07">QA-07</a></td></tr>
+          <tr><td>Técnico instalador</td><td>Agenda de instalaciones, activación del dispositivo</td><td><span class="tag tag-inf">Inferido</span> "contratar la instalación de sensores" (<a href="brief.html#contexto">§2</a>)</td><td>Gestión de dispositivos</td></tr>
+          <tr><td>Finanzas</td><td>Facturación electrónica, recaudo, cartera</td><td><span class="tag tag-inf">Inferido</span> Módulo financiero (<a class="ref" href="requisitos.html#R-11">R-11</a>) · <a class="ref" href="requisitos.html#C-03">C-03</a></td><td><a href="adrs.html#adr-011">ADR-011</a></td></tr>
+          <tr><td>Seguridad y cumplimiento</td><td>Ley 1581 de 2012, auditoría y control de accesos</td><td><span class="tag tag-sup">Supuesto</span> Rol interno de CCS; responde a <a class="ref" href="requisitos.html#C-02">C-02</a> <a class="ref" href="requisitos.html#C-04">C-04</a></td><td><a href="calidad.html#QA-07">QA-07</a>, <a href="calidad.html#QA-14">QA-14</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="subsection-title" id="principios">Principios de arquitectura</h3>
+    <p class="legend">Los principios son decisiones del arquitecto <span class="tag tag-sup">Supuesto</span>; cada uno responde a una necesidad del brief. Los ADRs los citan con esta numeración.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>#</th><th>Principio</th><th>Enunciado</th><th>Responde a</th></tr></thead>
+        <tbody>
+          <tr><td>P1</td><td><strong>La emergencia primero</strong></td><td>Ninguna carga de trabajo puede degradar el camino de una emergencia</td><td><a class="ref" href="requisitos.html#R-01">R-01</a> <a class="ref" href="requisitos.html#R-03">R-03</a></td></tr>
+          <tr><td>P2</td><td><strong>Orientado a eventos</strong></td><td>Los dominios se integran con eventos de dominio asíncronos</td><td><a class="ref" href="requisitos.html#R-02">R-02</a> (una señal, muchos destinatarios)</td></tr>
+          <tr><td>P3</td><td><strong>PaaS / serverless primero</strong></td><td>Servicios gestionados antes que IaaS</td><td><a class="ref" href="requisitos.html#C-01">C-01</a> <a class="ref" href="requisitos.html#S-14">S-14</a></td></tr>
+          <tr><td>P4</td><td><strong>Comprar lo commodity, construir lo diferenciador</strong></td><td>KYC, firma, pagos, facturación y mensajería se compran; playbooks, detección y analítica se construyen</td><td><a class="ref" href="requisitos.html#R-06">R-06</a> <a class="ref" href="requisitos.html#R-11">R-11</a> <a class="ref" href="requisitos.html#S-10">S-10</a></td></tr>
+          <tr><td>P5</td><td><strong>API-first y omnicanal</strong></td><td>Una sola API de negocio para app, portal y partners</td><td><a class="ref" href="requisitos.html#R-08">R-08</a></td></tr>
+          <tr><td>P6</td><td><strong>Zero Trust y privacidad por diseño</strong></td><td>Toda identidad se verifica; solo se conserva el dato personal necesario y todo acceso queda auditado</td><td><a class="ref" href="requisitos.html#R-05">R-05</a> <a class="ref" href="requisitos.html#R-12">R-12</a> <a class="ref" href="requisitos.html#C-02">C-02</a></td></tr>
+          <tr><td>P7</td><td><strong>El dato es un producto</strong></td><td>La telemetría es la fuente única para la operación y la analítica</td><td><a class="ref" href="requisitos.html#R-04">R-04</a> <a class="ref" href="requisitos.html#R-09">R-09</a></td></tr>
+          <tr><td>P8</td><td><strong>Diseñar para fallar</strong></td><td>Toda dependencia puede caer: zonas, DR regional, <em>circuit breakers</em>, <em>store &amp; forward</em></td><td><a class="ref" href="requisitos.html#R-01">R-01</a> <a class="ref" href="requisitos.html#S-05">S-05</a></td></tr>
+          <tr><td>P9</td><td><strong>Observabilidad y FinOps desde el día 1</strong></td><td>Lo que no se mide no se opera ni se costea</td><td><a class="ref" href="requisitos.html#R-01">R-01</a> (medir "el menor tiempo posible")</td></tr>
+          <tr><td>P10</td><td><strong>Escalabilidad horizontal y elástica</strong></td><td>Se crece agregando unidades, no rediseñando; holgura de 2x</td><td><a class="ref" href="requisitos.html#R-03">R-03</a> <a class="ref" href="requisitos.html#S-01">S-01</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="subsection-title" id="capacidades">Mapa de capacidades</h3>
+    <p class="section-lead">Colores: rojo = núcleo diferenciador nuevo o crítico · naranja = nueva capacidad digital · azul = soporte o commodity (comprar). Bajo cada grupo, los requerimientos del brief que atiende.</p>
+    <div class="cap-map">
+      <div class="cap-group"><h4>Gestión comercial <span class="reqs">R-06 · R-07 · R-08</span></h4>
+        <span class="cap nueva">Captación y cotización online</span>
+        <span class="cap comm">Verificación de identidad KYC</span>
+        <span class="cap comm">Evaluación financiera y de riesgo</span>
+        <span class="cap nueva">Aprobación por reglas y Manager</span>
+        <span class="cap nueva">Contratación y firma electrónica</span>
+        <span class="cap nueva">Agenda de instalación</span>
+      </div>
+      <div class="cap-group"><h4>Gestión de dispositivos <span class="reqs">Habilita R-04 · R-05 · R-13</span></h4>
+        <span class="cap comm">Aprovisionamiento e identidad</span>
+        <span class="cap comm">Instalación y activación</span>
+        <span class="cap comm">Gestión remota y firmware</span>
+        <span class="cap comm">Salud del dispositivo</span>
+      </div>
+      <div class="cap-group"><h4>Monitoreo y respuesta <span class="reqs">R-01 · R-02 · R-03 · R-04 · R-05 · R-13</span></h4>
+        <span class="cap core">Ingesta de telemetría</span>
+        <span class="cap core">Detección de eventos y anomalías</span>
+        <span class="cap core">Gestión de incidentes</span>
+        <span class="cap core">Orquestación de playbooks</span>
+        <span class="cap nueva">Notificación multicanal</span>
+        <span class="cap core">Integración con autoridades y socorro</span>
+        <span class="cap core">Gestión de evidencias y video</span>
+      </div>
+      <div class="cap-group"><h4>Experiencia del cliente – Plan Plus <span class="reqs">R-09 · R-10 · R-12</span></h4>
+        <span class="cap core">Analítica de flota</span>
+        <span class="cap nueva">Configuración de alertas</span>
+        <span class="cap nueva">Usuarios y roles</span>
+        <span class="cap nueva">Autoservicio de planes y productos</span>
+      </div>
+      <div class="cap-group"><h4>Finanzas <span class="reqs">R-11 (módulo financiero del Plan Plus)</span></h4>
+        <span class="cap nueva">Suscripciones y planes</span>
+        <span class="cap comm">Facturación electrónica</span>
+        <span class="cap comm">Pagos y recaudo</span>
+        <span class="cap comm">Cartera</span>
+      </div>
+      <div class="cap-group"><h4>Capacidades de soporte <span class="reqs">Transversales · C-01 a C-05</span></h4>
+        <span class="cap comm">Identidad y acceso</span>
+        <span class="cap comm">Seguridad y cumplimiento</span>
+        <span class="cap comm">Observabilidad</span>
+        <span class="cap comm">Gestión de datos</span>
+      </div>
+    </div>
+
+    <h3 class="subsection-title" id="value-streams">Flujos de valor (value streams)</h3>
+    <p>Un flujo por cada frente del <a href="brief.html#lectura">reto del brief</a>.</p>
+
+    <p id="vs-1"><strong>VS-1 · Respuesta a emergencia</strong> — <a class="ref" href="requisitos.html#R-01">R-01</a> <a class="ref" href="requisitos.html#R-02">R-02</a> <a class="ref" href="requisitos.html#R-04">R-04</a> <a class="ref" href="requisitos.html#R-13">R-13</a></p>
+    <figure class="diagram-card">
+      <div class="diagram-toolbar">
+        <button data-zoom="in">+</button><button data-zoom="out">−</button><button data-zoom="reset">⟲</button><button data-action="fullscreen" title="Pantalla completa">⛶</button>
+      </div>
+      <div class="diagram-viewport"><div class="diagram-pan"><div class="mermaid">
+flowchart LR
+    A[Señal&lt;br/&gt;pánico o anomalía] --> B[Detectar&lt;br/&gt;y clasificar]
+    B --> C[Abrir incidente]
+    C --> D[Ejecutar playbook&lt;br/&gt;del tipo]
+    D --> E[Notificar en paralelo&lt;br/&gt;autoridades · socorro · propietario]
+    D --> F[Asignar operador&lt;br/&gt;y adjuntar evidencias]
+    E --> G[Coordinar y&lt;br/&gt;dar seguimiento]
+    F --> G
+    G --> H[Cerrar incidente&lt;br/&gt;y revisión post-incidente]
+      </div></div></div>
+    </figure>
+    <p class="legend">
+      <span class="tag tag-req">Req</span> señal, acciones programadas por tipo y notificación a autoridades, socorro y propietario.
+      <span class="tag tag-inf">Inferido</span> "Clasificar" = tipo (pánico, accidente, temperatura, detención no planeada), severidad y contexto para elegir el playbook.
+      El pánico no espera confirmación: primero se actúa.
+    </p>
+
+    <p id="vs-2"><strong>VS-2 · Contratación digital</strong> — <a class="ref" href="requisitos.html#R-06">R-06</a> <a class="ref" href="requisitos.html#R-07">R-07</a>     <a class="ref" href="requisitos.html#R-08">R-08</a> · Decisiones: <a href="adrs.html#adr-014">ADR-014</a> (venta) · <a href="adrs.html#adr-010">ADR-010</a> (canal)</p>
+    <figure class="diagram-card">
+      <div class="diagram-toolbar">
+        <button data-zoom="in">+</button><button data-zoom="out">−</button><button data-zoom="reset">⟲</button><button data-action="fullscreen" title="Pantalla completa">⛶</button>
+      </div>
+      <div class="diagram-viewport"><div class="diagram-pan"><div class="mermaid">
+flowchart LR
+    A[Interés&lt;br/&gt;portal responsive/PWA] --> B[Cotizar&lt;br/&gt;N vehículos y plan]
+    B --> C[Verificar identidad&lt;br/&gt;KYC y biometría]
+    C --> D[Evaluar ingresos&lt;br/&gt;y riesgo]
+    D --> E{Reglas de negocio}
+    E -->|Rechaza| X[Notificar motivo]
+    E -->|Aprueba y hasta 50 vehículos| G[Firmar contrato&lt;br/&gt;electrónicamente]
+    E -->|Aprueba y más de 50 vehículos| F[Aprobación y firma&lt;br/&gt;del Manager]
+    F --> G
+    G --> H[Pago inicial&lt;br/&gt;y activación]
+    H --> I[Agendar&lt;br/&gt;instalación]
+    I --> J[Dispositivo activo&lt;br/&gt;en monitoreo]
+      </div></div></div>
+    </figure>
+    <p class="legend">
+      <span class="tag tag-req">Req</span> identidad, ingresos, reglas de negocio y firma del Manager para más de 50 vehículos.
+      <span class="tag tag-inf">Inferido</span> biometría (equivalente online de la revisión presencial), firma electrónica, pago inicial y agenda de instalación
+      (lo que se contrata es "la instalación de sensores").
+    </p>
+
+    <p id="vs-3"><strong>VS-3 · Gestión de flota (Plan Plus)</strong> — <a class="ref" href="requisitos.html#R-09">R-09</a> <a class="ref" href="requisitos.html#R-10">R-10</a> <a class="ref" href="requisitos.html#R-11">R-11</a> <a class="ref" href="requisitos.html#R-12">R-12</a></p>
+    <figure class="diagram-card">
+      <div class="diagram-toolbar">
+        <button data-zoom="in">+</button><button data-zoom="out">−</button><button data-zoom="reset">⟲</button><button data-action="fullscreen" title="Pantalla completa">⛶</button>
+      </div>
+      <div class="diagram-viewport"><div class="diagram-pan"><div class="mermaid">
+flowchart LR
+    A[Suscribirse&lt;br/&gt;a Plus] --> B[Configurar usuarios&lt;br/&gt;y roles]
+    B --> C[Configurar alertas&lt;br/&gt;tipos y canales]
+    C --> D[Consultar estadísticas&lt;br/&gt;diario · mensual · anual]
+    D --> E[Recibir factura&lt;br/&gt;mensual]
+    E --> F[Pagar online]
+    F --> D
+      </div></div></div>
+    </figure>
+
+    <h3 class="subsection-title" id="roles">Roles del cliente en el Plan Plus</h3>
+    <p>
+      El brief enumera "administración, visualización, compra y aprobación de nuevos productos o planes"
+      (<a class="ref" href="requisitos.html#R-12">R-12</a>). <span class="tag tag-inf">Inferido</span> Se leen como tres roles, acotados
+      por cuenta de cliente (tenant) y opcionalmente por grupo de vehículos.
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Rol</th><th>Puede</th><th>No puede</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Administración</strong></td><td>Crear, editar y desactivar usuarios; asignar roles; configurar alertas y canales (<a class="ref" href="requisitos.html#R-10">R-10</a>); ver todo</td><td>—</td></tr>
+          <tr><td><strong>Visualización</strong></td><td>Ver mapa, estadísticas (<a class="ref" href="requisitos.html#R-09">R-09</a>), alertas e historial de su flota</td><td>Modificar configuración, comprar o pagar</td></tr>
+          <tr><td><strong>Compra y aprobación</strong></td><td>Comprar y aprobar nuevos productos o planes, ver facturas y pagar (<a class="ref" href="requisitos.html#R-11">R-11</a>)</td><td>Gestionar usuarios</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="subsection-title" id="ddd">Mapa de contextos de dominio (DDD)</h3>
+    <p class="section-lead">10 bounded contexts derivados del mapa de capacidades, con un carril prioritario punteado para <code>PanicButtonPressed</code>.</p>
+    <figure class="diagram-card">
+      <div class="diagram-toolbar">
+        <button data-zoom="in">+</button><button data-zoom="out">−</button><button data-zoom="reset">⟲</button><button data-action="fullscreen" title="Pantalla completa">⛶</button>
+        <span class="hint">Rueda del mouse = zoom · arrastrar = mover</span>
+      </div>
+      <div class="diagram-viewport"><div class="diagram-pan"><div class="mermaid">
+      %%{init: {"flowchart": {"curve": "linear"}}}%%
+flowchart LR
+    TEL[Telemetría y&lt;br/&gt;estado de flota]
+    DET[Detección de&lt;br/&gt;eventos]
+    EMG[Central de&lt;br/&gt;emergencias]
+    EVI[Evidencias&lt;br/&gt;y video]
+    ANA[Analítica&lt;br/&gt;de flota]
+    NOT[Notificaciones y&lt;br/&gt;preferencias]
+    VEN[Ventas y&lt;br/&gt;originación]
+    DSP[Dispositivos e&lt;br/&gt;instalaciones]
+    CTA[Cuentas, usuarios&lt;br/&gt;y roles]
+    FAC[Suscripciones,&lt;br/&gt;facturación y pagos]
+
+    TEL -- TelemetryReceived --> DET
+    TEL -- TelemetryReceived --> ANA
+    TEL -. PanicButtonPressed&lt;br/&gt;carril prioritario .-> EMG
+    DET -- AnomalyDetected --> EMG
+    DET -- AlertRaised --> NOT
+    EMG -- IncidentOpened&lt;br/&gt;ActionRequested --> NOT
+    EMG -- EvidenceRequested --> EVI
+    VEN -- ContractSigned --> CTA
+    VEN -- ContractSigned --> FAC
+    VEN -- InstallationScheduled --> DSP
+    DSP -- DeviceActivated --> TEL
+    DSP -- DeviceActivated --> FAC
+    CTA -- UserRoleChanged --> NOT
+    FAC -- InvoiceIssued&lt;br/&gt;PaymentReceived --> NOT
+    FAC -- SubscriptionChanged --> CTA
+
+    classDef core fill:#c0392b,color:#fff
+    classDef sup fill:#e67e22,color:#fff
+    class TEL,DET,EMG,EVI,ANA core
+    class NOT,VEN,DSP,CTA,FAC sup
+      </div></div></div>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Bounded context</th><th>Tipo</th><th>Responsabilidad</th><th>Requerimientos del brief</th></tr></thead>
+        <tbody>
+          <tr><td>Telemetría y estado de flota</td><td>Núcleo</td><td>Recibir, validar y almacenar señales; estado último conocido</td><td><a class="ref" href="requisitos.html#R-03">R-03</a> <a class="ref" href="requisitos.html#R-04">R-04</a></td></tr>
+          <tr><td>Detección de eventos</td><td>Núcleo</td><td>Reglas en streaming: geocercas, umbrales, detenciones, accidentes</td><td><a class="ref" href="requisitos.html#R-04">R-04</a></td></tr>
+          <tr><td>Central de emergencias</td><td>Núcleo</td><td>Ciclo de vida del incidente, playbooks por tipo, consola del operador</td><td><a class="ref" href="requisitos.html#R-01">R-01</a> <a class="ref" href="requisitos.html#R-02">R-02</a> <a class="ref" href="requisitos.html#R-13">R-13</a></td></tr>
+          <tr><td>Evidencias y video</td><td>Núcleo</td><td>Clips por evento, video en vivo bajo demanda, cadena de custodia</td><td><a class="ref" href="requisitos.html#R-05">R-05</a></td></tr>
+          <tr><td>Analítica de flota</td><td>Núcleo</td><td>Agregados de distancia, tiempo en movimiento y ubicación</td><td><a class="ref" href="requisitos.html#R-09">R-09</a></td></tr>
+          <tr><td>Notificaciones y preferencias</td><td>Soporte</td><td>Preferencias de alertas por cliente y envío multicanal</td><td><a class="ref" href="requisitos.html#R-02">R-02</a> <a class="ref" href="requisitos.html#R-10">R-10</a></td></tr>
+          <tr><td>Ventas y originación</td><td>Soporte</td><td>Solicitud, evaluación, aprobación y contrato</td><td><a class="ref" href="requisitos.html#R-06">R-06</a> <a class="ref" href="requisitos.html#R-07">R-07</a> <a class="ref" href="requisitos.html#R-08">R-08</a></td></tr>
+          <tr><td>Dispositivos e instalaciones</td><td>Soporte</td><td>Inventario, aprovisionamiento, instalación y salud</td><td>"contratar la instalación de sensores" (<a href="brief.html#contexto">§2</a>)</td></tr>
+          <tr><td>Cuentas, usuarios y roles</td><td>Soporte</td><td>Cuenta de cliente (tenant), usuarios y roles de negocio</td><td><a class="ref" href="requisitos.html#R-12">R-12</a></td></tr>
+          <tr><td>Suscripciones, facturación y pagos</td><td>Soporte</td><td>Planes, ciclo de facturación, pagos y cartera</td><td><a class="ref" href="requisitos.html#R-11">R-11</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div>© Pragma · Evaluación de arquitectura de soluciones — Proyecto CCS</div>
+  <div><a href="metodologia.html">Siguiente: Metodología →</a></div>
+</footer>
+
+<script src="vendor/mermaid.min.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

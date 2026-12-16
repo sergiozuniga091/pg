@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Requerimientos y supuestos · CCS Arquitectura</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<header class="site-header">
+  <a class="brand" href="index.html"><span class="dot"></span> Pragma · Arquitectura CCS</a>
+  <button class="nav-toggle" aria-label="Abrir menú">&#9776;</button>
+  <nav class="main-nav">
+    <a href="index.html">Inicio</a>
+    <div class="nav-group">
+      <button class="nav-group-label active" type="button">Negocio <span class="caret">▾</span></button>
+      <div class="nav-dropdown">
+        <a href="brief.html">Brief</a>
+        <a href="requisitos.html" class="active">Requisitos</a>
+        <a href="vision.html">Visión</a>
+        <a href="metodologia.html">Metodología</a>
+      </div>
+    </div>
+    <div class="nav-group">
+      <button class="nav-group-label" type="button">Arquitectura <span class="caret">▾</span></button>
+      <div class="nav-dropdown">
+        <a href="c4.html">C4</a>
+        <a href="secuencia.html">Secuencia</a>
+        <a href="despliegue.html">Despliegue</a>
+        <a href="calidad.html">Calidad</a>
+        <a href="sizing.html">Sizing</a>
+      </div>
+    </div>
+    <div class="nav-group">
+      <button class="nav-group-label" type="button">Decisiones <span class="caret">▾</span></button>
+      <div class="nav-dropdown">
+        <a href="adrs.html">ADRs</a>
+        <a href="arc42.html">arc42</a>
+        <a href="trazabilidad.html">Trazabilidad</a>
+      </div>
+    </div>
+    <div class="nav-group">
+      <button class="nav-group-label" type="button">Entrega <span class="caret">▾</span></button>
+      <div class="nav-dropdown">
+        <a href="roadmap.html">Roadmap</a>
+        <a href="guion.html">Guion</a>
+        <a href="presentacion.html">Presentación</a>
+      </div>
+    </div>
+    <div class="nav-group">
+      <button class="nav-group-label" type="button">Más <span class="caret">▾</span></button>
+      <div class="nav-dropdown">
+        <a href="conceptos-clave.html">Conceptos clave</a>
+        <a href="estado.html">Estado</a>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<div class="page-banner">
+  <div class="section-inner">
+    <div class="crumb"><a href="index.html">Inicio</a> / Requerimientos y supuestos</div>
+    <h1>Requerimientos y supuestos</h1>
+    <p>
+      Lo que dice el brief (requerimientos R-xx), lo que impone el entorno
+      (restricciones C-xx) y lo que el brief no dice y se asume de forma explícita (supuestos S-xx).
+    </p>
+  </div>
+</div>
+
+<section class="section bg-white">
+  <div class="section-inner">
+    <div class="callout">
+      <strong>Regla de trazabilidad:</strong> cada R-xx cita la sección del <a href="brief.html">brief</a> de la que sale y
+      se agrupa por el frente del reto (§3) que atiende. Cada S-xx declara qué vacío del brief cubre, como lo permite el
+      §4 ("puedes asumir lo que consideres necesario y comentarlo"). La interpretación frase por frase está en
+      <a href="brief.html#trazabilidad">Brief §5</a>.
+    </div>
+
+    <h3 class="subsection-title" id="requerimientos">Requerimientos del brief</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>ID</th><th>Requerimiento</th><th>Tipo</th><th>Frente del reto</th><th>Fuente</th></tr></thead>
+        <tbody>
+          <tr id="R-01"><td>R-01</td><td>Ante una señal de emergencia, ejecutar <strong>todas las acciones programadas para ese tipo de emergencia</strong> en el menor tiempo posible</td><td>Funcional + latencia</td><td>Central de emergencias</td><td><a href="brief.html#reto">§3 Reto</a></td></tr>
+          <tr id="R-02"><td>R-02</td><td>Informar a <strong>autoridades, organismos de socorro e interesados (propietario)</strong> ante una anomalía o emergencia</td><td>Funcional</td><td>Central de emergencias</td><td><a href="brief.html#contexto">§2 Contexto</a></td></tr>
+          <tr id="R-03"><td>R-03</td><td>Procesar hasta <strong>5.000 señales por segundo, por periodos de hasta 5 minutos</strong></td><td>Rendimiento</td><td>Central de emergencias</td><td><a href="brief.html#reto">§3 Reto</a></td></tr>
+          <tr id="R-04"><td>R-04</td><td>Consolidar y analizar por camión: localización, velocidad, dirección, estado y temperatura de la carga, detenciones planeadas y no planeadas, y accidentes</td><td>Funcional</td><td>Central de emergencias</td><td><a href="brief.html#contexto">§2 Contexto</a></td></tr>
+          <tr id="R-05"><td>R-05</td><td>Gestionar el video de <strong>2 cámaras por camión</strong> (cabina y recorrido)</td><td>Funcional</td><td>Central de emergencias</td><td><a href="brief.html#contexto">§2 Contexto</a></td></tr>
+          <tr id="R-06"><td>R-06</td><td>Digitalizar la venta: solicitud online, <strong>verificación de identidad</strong>, <strong>verificación de ingresos</strong> y <strong>reglas de negocio</strong> de autorización</td><td>Funcional</td><td>Venta digital</td><td><a href="brief.html#contexto">§2</a> y <a href="brief.html#reto">§3</a></td></tr>
+          <tr id="R-07"><td>R-07</td><td>Contratos de <strong>más de 50 vehículos</strong> requieren la <strong>firma del Manager</strong></td><td>Regla de negocio</td><td>Venta digital</td><td><a href="brief.html#contexto">§2 Contexto</a></td></tr>
+          <tr id="R-08"><td>R-08</td><td>Canal online: por ejemplo, <strong>app móvil o portal responsive</strong></td><td>Canal</td><td>Venta digital</td><td><a href="brief.html#reto">§3 Reto</a></td></tr>
+          <tr id="R-09"><td>R-09</td><td>Plan Plus: visualizar <strong>estadísticas</strong> de localización, distancia de los recorridos y tiempo de movimiento de cada camión, <strong>diario, mensual y anual</strong></td><td>Funcional</td><td>Plan Plus</td><td><a href="brief.html#contexto">§2</a> y <a href="brief.html#reto">§3</a></td></tr>
+          <tr id="R-10"><td>R-10</td><td>Plan Plus: <strong>módulo de administración</strong> donde el cliente modifica el tipo de alertas que desea recibir y en qué correos o dispositivos</td><td>Funcional</td><td>Plan Plus</td><td><a href="brief.html#contexto">§2</a> y <a href="brief.html#reto">§3</a></td></tr>
+          <tr id="R-11"><td>R-11</td><td>Plan Plus: <strong>módulo financiero</strong> donde el cliente recibe todas las facturas y hace los pagos mensuales</td><td>Funcional</td><td>Plan Plus</td><td><a href="brief.html#contexto">§2</a> y <a href="brief.html#reto">§3</a></td></tr>
+          <tr id="R-12"><td>R-12</td><td>Plan Plus: crear y modificar los <strong>usuarios</strong> con acceso al sistema, con diferentes <strong>roles</strong> (administración, visualización, compra y aprobación de nuevos productos o planes)</td><td>Funcional</td><td>Plan Plus</td><td><a href="brief.html#contexto">§2</a> y <a href="brief.html#reto">§3</a></td></tr>
+          <tr id="R-13"><td>R-13</td><td>Cada camión cuenta con un <strong>botón de pánico</strong> para señalar una emergencia</td><td>Funcional</td><td>Central de emergencias</td><td><a href="brief.html#contexto">§2 Contexto</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="legend">R-13 conserva su número original para no romper referencias; se lista junto a los demás requerimientos de la central.</p>
+
+    <h3 class="subsection-title" id="restricciones">Restricciones</h3>
+    <p class="legend">
+      <span class="tag tag-req">Req</span> literal del brief · <span class="tag tag-inf">Inferido</span> se deduce del brief o de la regulación colombiana ·
+      <span class="tag tag-sup">Supuesto</span> asumido por el arquitecto, a validar con CCS.
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>ID</th><th>Restricción</th><th>Origen</th><th>Frase del brief que la origina</th></tr></thead>
+        <tbody>
+          <tr id="C-01"><td>C-01</td><td>Plataforma cloud <strong>Microsoft Azure</strong>: <strong>decisión propia</strong> por las capacidades del equipo (<a class="ref" href="#S-14">S-14</a>), no un requisito del brief (ver <a href="adrs.html#adr-001">ADR-001</a>)</td><td><span class="tag tag-sup">Supuesto</span></td><td>El brief es agnóstico: "agnóstico a la tecnología … con lo que más conoces" (<a href="brief.html#tener-presente">§4</a>)</td></tr>
+          <tr id="C-02"><td>C-02</td><td><strong>Ley 1581 de 2012</strong>: el video de cabina y la ubicación son datos personales</td><td><span class="tag tag-inf">Inferido</span></td><td>"cámara interna que graba todo lo que ocurre al interior de la cabina" (<a href="brief.html#contexto">§2</a>)</td></tr>
+          <tr id="C-03"><td>C-03</td><td><strong>Facturación electrónica</strong> validada por la DIAN</td><td><span class="tag tag-inf">Inferido</span></td><td>"recibir todas las facturas y hacer los pagos mensuales" (<a href="brief.html#contexto">§2</a>)</td></tr>
+          <tr id="C-04"><td>C-04</td><td>Validez jurídica de la <strong>firma electrónica</strong> (Ley 527 de 1999)</td><td><span class="tag tag-inf">Inferido</span></td><td>"digitalizar … todo el proceso de ventas" + "firma del Manager" (<a href="brief.html#reto">§3</a>, <a href="brief.html#contexto">§2</a>)</td></tr>
+          <tr id="C-05"><td>C-05</td><td>Conectividad celular <strong>intermitente</strong> en las carreteras</td><td><span class="tag tag-sup">Supuesto</span></td><td>"en todo momento conocer la localización…" de camiones en ruta (<a href="brief.html#contexto">§2</a>); ver S-05</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="subsection-title" id="supuestos">Supuestos explícitos</h3>
+    <p>El brief no da volumetría, frecuencia de envío ni detalle de integraciones. Cada vacío se cierra con un supuesto que el comité puede cuestionar; si cambia, se recalcula el <a href="sizing.html">sizing</a>, no la arquitectura.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>ID</th><th>Supuesto</th><th>Vacío del brief que cubre</th><th>Si cambia…</th></tr></thead>
+        <tbody>
+          <tr id="S-01"><td>S-01</td><td>Flota objetivo a 3 años: <strong>20.000 camiones</strong> activos; crecimiento ~30 %/año <sup><a href="#nota-s01">(1)</a></sup></td><td>El brief no dice cuántos camiones hay. Base de todo el sizing (<a class="ref" href="#R-03">R-03</a>)</td><td>Se escalan unidades; no cambia el diseño. Si el crecimiento real difiere de 30 %/año, cambia el año en que se agota el margen de R-03, no el diseño del pipeline de ingesta</td></tr>
+          <tr id="S-02"><td>S-02</td><td>Cada camión tiene un <strong>gateway telemático (TCU)</strong> con 4G/LTE, GPS, entradas de sensores, almacenamiento local (buffer + DVR de video) y botón de pánico cableado</td><td>El brief describe sensores, cámaras y pánico, pero no el hardware (<a class="ref" href="#R-04">R-04</a> <a class="ref" href="#R-05">R-05</a> <a class="ref" href="#R-13">R-13</a>)</td><td>Sin almacenamiento local se reabre el <a href="adrs.html#adr-008">ADR-008</a></td></tr>
+          <tr id="S-03"><td>S-03</td><td>Telemetría: <strong>1 mensaje cada 10 s</strong> en movimiento y cada 60 s detenido; payload <strong>~1 KB</strong> → promedio ≈ 2.000 msg/s</td><td>El brief da el pico (5.000/s) pero no el promedio ni el tamaño (<a class="ref" href="#R-03">R-03</a> <a class="ref" href="#R-04">R-04</a>)</td><td>Se recalcula el <a href="sizing.html#telemetria">sizing</a></td></tr>
+          <tr id="S-04"><td>S-04</td><td>Señales de emergencia (pánico, accidente): pocas (decenas por hora) pero de <strong>criticidad máxima</strong>; se envían de inmediato, sin batching</td><td>El brief pide rapidez, no volumen de emergencias (<a class="ref" href="#R-01">R-01</a> <a class="ref" href="#R-13">R-13</a>)</td><td>Justifica el carril prioritario (<a href="adrs.html#adr-003">ADR-003</a>)</td></tr>
+          <tr id="S-05"><td>S-05</td><td>Conectividad celular <strong>intermitente</strong> en corredores viales: <em>store &amp; forward</em> en el gateway y respaldo SMS/satelital para el pánico <sup><a href="#nota-s05">(2)</a></sup></td><td>El brief no habla de cobertura; sin ella R-01 no se cumple en zonas rurales</td><td>—</td></tr>
+          <tr id="S-06"><td>S-06</td><td>El video se <strong>graba completo en el DVR a bordo</strong> (como dice el brief), pero <strong>no se transmite en continuo</strong>: suben clips por evento y video en vivo solo en incidentes</td><td>"graba todo" no dice si se transmite (<a class="ref" href="#R-05">R-05</a>)</td><td>Ver costo en <a href="sizing.html#video">Sizing · video</a></td></tr>
+          <tr id="S-07"><td>S-07</td><td>Clientes: ~3.000 cuentas; ~15.000 usuarios del portal; ~1.500 concurrentes en hora pico <sup><a href="#nota-s07">(3)</a></sup></td><td>El brief no dimensiona el Plan Plus (<a class="ref" href="#R-09">R-09</a>…<a class="ref" href="#R-12">R-12</a>)</td><td>Se escalan instancias del portal</td></tr>
+          <tr id="S-08"><td>S-08</td><td>Central: ~50 operadores por turno, 24x7</td><td>El brief menciona la central pero no su tamaño (<a class="ref" href="#R-02">R-02</a>)</td><td>Se ajusta la consola y el <em>push</em> en tiempo real</td></tr>
+          <tr id="S-09"><td>S-09</td><td>Autoridades y socorro <strong>no exponen una API única</strong>: API donde exista; si no, voz automatizada + SMS + escalamiento a operador. SMS saliente y entrante por un <strong>agregador con cobertura en Colombia</strong>, porque Azure Communication Services no ofrece SMS en el país <code>[Validar proveedor y voz]</code></td><td>"se informa a las autoridades" no dice cómo (<a class="ref" href="#R-02">R-02</a>)</td><td>Si hay API nacional, se agrega un adaptador sin cambiar el orquestador</td></tr>
+          <tr id="S-10"><td>S-10</td><td>KYC/biometría, centrales de riesgo, firma electrónica, pasarela de pagos y facturación DIAN se <strong>contratan a proveedores</strong></td><td>El brief pide verificar identidad, ingresos y cobrar, no construir esas capacidades (<a class="ref" href="#R-06">R-06</a> <a class="ref" href="#R-11">R-11</a>)</td><td>—</td></tr>
+          <tr id="S-11"><td>S-11</td><td>Las <strong>reglas de aprobación</strong> (ingresos mínimos, score, número de vehículos, umbral de 50) son documentables y parametrizables <sup><a href="#nota-s11">(4)</a></sup></td><td>"unas reglas de negocio establecidas" no se detallan (<a class="ref" href="#R-06">R-06</a> <a class="ref" href="#R-07">R-07</a>)</td><td>—</td></tr>
+          <tr id="S-12"><td>S-12</td><td><strong>Región Azure</strong>: primaria <strong>East US 2</strong> + DR <strong>Central US</strong> (su par oficial de Azure). <code>[Validar latencia real desde Colombia y el trámite de transferencia internacional de datos personales ante la SIC]</code></td><td>El brief no fija ubicación (<a class="ref" href="#C-01">C-01</a>)</td><td>Latencia de ingesta, residencia de datos y DR (<a href="adrs.html#adr-012">ADR-012</a>)</td></tr>
+          <tr id="S-13"><td>S-13</td><td>Retención: telemetría detallada <strong>13 meses</strong>; <strong>5 años</strong> en el data lake; clips de video <strong>90 días</strong>, salvo incidentes en cadena de custodia</td><td>"anual" exige al menos 12 meses + el mes en curso (<a class="ref" href="#R-09">R-09</a>)</td><td>Costo de almacenamiento</td></tr>
+          <tr id="S-14"><td>S-14</td><td>El equipo domina Azure y un stack backend (.NET o Java) con contenedores</td><td>"resolver este reto con lo que más conoces" (<a href="brief.html#tener-presente">§4</a>)</td><td>Reduce el riesgo de adopción</td></tr>
+          <tr id="S-15"><td>S-15</td><td><strong>Señal ≠ mensaje</strong> <sup><a href="#nota-s15">(5)</a></sup>. La telemetría periódica viaja agrupada en un mensaje por ciclo; las emergencias viajan solas por el carril prioritario; el video va aparte</td><td>El brief usa "señales" sin definir si se envían agrupadas o sueltas (<a class="ref" href="#R-03">R-03</a> <a class="ref" href="#R-04">R-04</a>)</td>          <td>Si el brief se refiere a lecturas sueltas, el pico en mensajes es menor y el <a href="sizing.html#telemetria">sizing</a> queda con holgura; ver <a class="ref" href="#S-03">S-03</a> y <a class="ref" href="#S-04">S-04</a></td></tr>
+                    <tr id="S-16"><td>S-16</td><td>El primer cobro y la primera factura electrónica se generan al firmar el contrato, no al instalar el dispositivo <code>[Validar con negocio]</code></td><td>El brief no define cuándo empieza la facturación (<a href="secuencia.html#f3b">flujo 3B</a>)</td><td>Si el cobro empieza al instalar, el flujo de activación espera el evento de instalación y se pospone la factura</td></tr>
+          <tr id="S-17"><td>S-17</td><td>La solicitud de un clip a un TCU sin conexión se difiere hasta que se reconecte (mecanismo de mensajes pendientes o twin) <code>[Validar]</code></td><td>El brief no cubre evidencia con el camión fuera de línea (<a href="secuencia.html#f4a">flujo 4A</a>)</td><td>Si el evento debe quedar capturado aun sin conexión, el DVR local es la única fuente y su retención de 7 días pasa a ser crítica</td></tr>
+          <tr id="S-18"><td>S-18</td><td>El programa se ejecuta en <strong>36 meses y 6 fases</strong> (F0 a F5), con arranque ilustrativo en enero de 2027, en tres olas: núcleo diferenciador, capacidades digitales y escala <code>[Validar con CCS]</code></td><td>El brief no fija plazos ni fecha de arranque; se necesita un calendario para el <a href="roadmap.html">roadmap</a></td><td>Se desplazan las fechas del roadmap; el orden de las fases y sus criterios de salida no cambian</td></tr>
+          <tr id="S-19"><td>S-19</td><td>El equipo de construcción es de <strong>5 a 17 personas</strong> según la fase, con el perfil de <a class="ref" href="#S-14">S-14</a> <code>[Validar]</code></td><td>El brief no habla de capacidad de ejecución (<a href="roadmap.html#equipo">roadmap · equipo</a>)</td><td>Con un equipo menor las fases se alargan; con uno mayor se adelantan F3 y F4 sin cambiar el diseño</td></tr>
+                  </tbody>
+      </table>
+    </div>
+    <div class="footnotes">
+      <p class="section-kicker">Notas</p>
+      <ol>
+        <li id="nota-s01"><strong>S-01 · Coherencia con R-03:</strong> con esta flota, el peor caso de telemetría (todos en movimiento, 1 mensaje/10 s por <a class="ref" href="#S-03">S-03</a>) da ≈2.000 msg/s, el 40 % del techo de 5.000/s de R-03 — el techo no se alcanza con la flota del año 3. Se explica como capacidad para el crecimiento posterior: al ~30 %/año, la flota llegaría a ~50.000 camiones (≈5.000 msg/s) alrededor del año 6,5 desde el lanzamiento. Hasta ese punto, el 60 % de holgura restante cubre ráfagas excepcionales (reconexión tras cortes, <a class="ref" href="#S-05">S-05</a>; emergencias simultáneas, <a class="ref" href="#S-04">S-04</a>); pasado el año ~6,5 ese colchón se agota y el techo debería revisarse.</li>
+        <li id="nota-s05"><strong>S-05 · Mensajes de catch-up:</strong> al reconectar, el TCU envía el lote de ciclos acumulados en el buffer en un solo mensaje (en vez de uno por ciclo), para no sumar mensajes sueltos al pico de reconexiones masivas. El ~1 KB de <a class="ref" href="#S-03">S-03</a> aplica al mensaje normal (un ciclo); los mensajes de <em>catch-up</em> tras una desconexión son más grandes por llevar varios ciclos.</li>
+        <li id="nota-s07"><strong>S-07 · Coherencia con S-01:</strong> 20.000 camiones / 3.000 cuentas ≈ <strong>6,7 camiones/cuenta</strong> en promedio, compatible con el umbral de <a class="ref" href="#R-07">R-07</a> (más de 50 vehículos → firma del Manager): la mayoría de cuentas son pequeñas y solo unas pocas grandes superan el umbral. El promedio de <strong>5 usuarios/cuenta</strong> (15.000 / 3.000) es menos trazable — no tiene sentido aplicado por igual a una persona natural con 1 camión y a una empresa con flota grande y varios roles (<a class="ref" href="#R-12">R-12</a>); es un promedio ajustado para el total, no una distribución real <code>[Validar con negocio]</code>.</li>
+        <li id="nota-s11"><strong>S-11 · Riesgo del supuesto:</strong> habilita un <strong>motor de reglas</strong> (no if/else codificado) para la aprobación automática: ingresos mínimos y score se evalúan como reglas parametrizables, y el umbral de 50 vehículos de <a class="ref" href="#R-07">R-07</a> es una fila más de esa tabla de decisión (si cambia a 40 o 60, se ajusta el dato, no el código). Si en la realidad la aprobación de CCS es más discrecional de lo que asume este supuesto (el vendedor "usa criterio" fuera de reglas documentables), haría falta una vía de excepción con revisión humana adicional a la de &gt;50 vehículos → Manager.</li>
+        <li id="nota-s15"><strong>S-15 · Señal vs. mensaje:</strong> señal es una lectura o evento individual (velocidad, temperatura, pánico); mensaje es la unidad que viaja del gateway a la nube. Dos carriles: la telemetría periódica (posición, velocidad, dirección, estado y temperatura de la carga, detenciones) viaja agrupada en un solo mensaje por ciclo; las emergencias (pánico, accidente) viajan solas, de inmediato, por el carril prioritario; el video va por un canal aparte. Las "5.000 señales/s" del brief se dimensionan como 5.000 mensajes/s (lectura conservadora: 1 señal = 1 mensaje en el peor caso).</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div>© Pragma · Evaluación de arquitectura de soluciones — Proyecto CCS</div>
+  <div><a href="vision.html">Siguiente: Visión de negocio →</a></div>
+</footer>
+
+</body>
+</html>

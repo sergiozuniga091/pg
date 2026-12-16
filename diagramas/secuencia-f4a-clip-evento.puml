@@ -1,0 +1,35 @@
+@startuml F4A_Clip_evento
+
+skinparam shadowing false
+skinparam defaultFontName Segoe UI
+skinparam ArrowColor #333333
+skinparam sequenceParticipantBorderColor #888888
+skinparam sequenceParticipantBackgroundColor #F5F9FF
+skinparam sequenceLifeLineBorderColor #AAAAAA
+skinparam noteBackgroundColor #FFFBE6
+skinparam noteBorderColor #D8C376
+
+autonumber
+
+participant "Playbook Orchestrator" as ORQ
+participant "Evidence Service" as EVI
+participant "IoT Hub" as IOT
+participant "TCU (DVR local)" as TCU
+participant "Blob Storage inmutable" as BLB
+participant "Audit Log inmutable" as AUD
+participant "Consola del operador" as CON
+
+ORQ -> EVI : Solicitar clip del incidente
+EVI -> IOT : Método directo extraer_clip (±30 s, 2 cámaras)
+IOT -> TCU : Invoca el método
+TCU --> IOT : Aceptado, extrae el clip (≈15 MB)
+TCU -> BLB : File upload con SAS de IoT Hub
+IOT --> EVI : Notificación de subida completada
+EVI -> BLB : Calcular SHA-256 y fijar inmutabilidad
+EVI -> AUD : Registrar hash y cadena de custodia
+CON -> EVI : Consultar evidencia (con motivo)
+EVI -> AUD : Registrar quién, cuándo y por qué
+EVI --> CON : URL con SAS de vida ≤ 15 min
+note over TCU : Si el TCU está sin conexión, la solicitud se difiere hasta reconectar [Validar]
+
+@enduml

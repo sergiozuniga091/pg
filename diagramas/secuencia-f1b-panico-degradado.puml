@@ -1,0 +1,42 @@
+@startuml F1B_Panico_degradado
+
+skinparam shadowing false
+skinparam defaultFontName Segoe UI
+skinparam ArrowColor #333333
+skinparam sequenceParticipantBorderColor #888888
+skinparam sequenceParticipantBackgroundColor #F5F9FF
+skinparam sequenceLifeLineBorderColor #AAAAAA
+skinparam noteBackgroundColor #FFFBE6
+skinparam noteBorderColor #D8C376
+
+autonumber
+
+participant "Gateway telemático (TCU)" as TCU
+participant "Emergency Intake API" as INT
+participant "IoT Hub" as IOT
+participant "Agregador SMS" as SMS
+participant "Service Bus Premium (cola)" as SBQ
+participant "Dispatcher" as DIS
+participant "Incident Service" as INC
+
+TCU -> INT : Canal 1 · HTTPS mTLS con eventId
+note over TCU : Persiste el evento hasta recibir ACK
+INT -->x TCU : Sin ACK en ≈5 s
+par Canal 2 · IoT Hub
+  TCU -> IOT : Mensaje D2C priority=critical
+  IOT -> SBQ : Ruta de mensajes hacia la cola
+else Canal 3 · SMS
+  TCU -> SMS : SMS con eventId (lista blanca de SIM)
+  SMS -> INT : Webhook con firma HMAC
+  INT -> SBQ : Enviar mensaje
+end
+SBQ -> DIS : Entrega de cada copia
+DIS -> INC : Crear incidente (eventId)
+alt Primer mensaje de ese eventId
+  INC --> DIS : incidente creado, sigue el flujo 1A
+else Duplicado
+  INC --> DIS : ya existe, se descarta y se registra
+end
+note over TCU, INC : Sin cobertura alguna el evento se entrega al recuperar señal y se marca como tardío
+
+@enduml

@@ -1,0 +1,42 @@
+@startuml D3_Plano_datos
+
+left to right direction
+skinparam shadowing false
+skinparam defaultFontName Segoe UI
+skinparam nodeBackgroundColor #F5F9FF
+skinparam ArrowColor #333333
+skinparam linetype ortho
+skinparam nodesep 20
+skinparam ranksep 35
+skinparam componentFontSize 12
+skinparam databaseFontSize 12
+skinparam queueFontSize 12
+skinparam padding 2
+
+node "East US 2 · Primaria" as PRI {
+  queue "Event Hubs Standard\n//32 particiones, auto-inflate//" as EH
+  component "Stream Analytics" as ASA
+  component "Consumidor de estado\n//Container Apps//" as FST
+  database "Azure Managed Redis" as RED
+  database "Azure Data Explorer" as ADX
+  database "ADLS Gen2\n//Capture//" as ADL
+  database "Azure SQL\n//agregados Plan Plus//" as SQL
+  component "Servicios de negocio\n//Container Apps tras APIM//" as NEG
+  EH --> ASA
+  EH --> FST
+  FST --> RED
+  EH --> ADX
+  EH --> ADL
+  ADX --> SQL
+  NEG --> SQL
+}
+
+node "Central US · Secundaria" as SEC {
+  database "Backup geo-redundante\nde Azure SQL" as BKP
+  component "Resto de componentes por IaC\n//se despliega al conmutar//" as IAC
+}
+
+SQL ..> BKP : Backups\ngeo-redundantes
+BKP ..> IAC : Restauración
+
+@enduml

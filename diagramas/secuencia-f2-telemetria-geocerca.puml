@@ -1,0 +1,43 @@
+@startuml F2_Telemetria_geocerca
+
+skinparam shadowing false
+skinparam defaultFontName Segoe UI
+skinparam ArrowColor #333333
+skinparam sequenceParticipantBorderColor #888888
+skinparam sequenceParticipantBackgroundColor #F5F9FF
+skinparam sequenceLifeLineBorderColor #AAAAAA
+skinparam noteBackgroundColor #FFFBE6
+skinparam noteBorderColor #D8C376
+
+autonumber
+
+participant "Gateway telemático (TCU)" as TCU
+participant "IoT Hub" as IOT
+participant "Event Hubs (32 particiones)" as EH
+participant "Stream Analytics" as ASA
+participant "Consumidor de estado" as FST
+participant "Azure Managed Redis" as RED
+participant "Azure Data Explorer" as ADX
+participant "Service Bus Premium (cola)" as SBQ
+
+TCU -> IOT : Telemetría D2C (GPS, temperatura, estado)
+IOT -> EH : Ruta de mensajes (endpoint de Event Hubs)
+note over EH : Clave de partición = vehicleId\n(orden por camión, ≈ 312 eventos/s por partición en el pico)
+par Estado caliente
+  EH -> FST : Lectura por grupo de consumidores
+  FST -> RED : Última posición y estado del vehículo
+else Reglas y geocercas
+  EH -> ASA : Lectura por grupo de consumidores
+  note over ASA : Umbrales y geocercas como datos de referencia
+else Estado tibio
+  EH -> ADX : Ingesta en streaming
+end
+note over EH : Event Hubs Capture archiva en ADLS (estado frío)
+alt Anomalía detectada
+  ASA -> SBQ : Evento de anomalía [Validar canal]
+  note over SBQ : Continúa como en el flujo 1A
+else Evento tardío dentro de tolerancia ≈5 min
+  ASA -> ADX : Solo histórico, sin alerta
+end
+
+@enduml

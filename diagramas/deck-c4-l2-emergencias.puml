@@ -1,0 +1,68 @@
+@startuml Deck_C4_L2_Emergencias
+
+top to bottom direction
+skinparam shadowing false
+skinparam defaultFontName Segoe UI
+skinparam nodeBackgroundColor #F5F9FF
+skinparam ArrowColor #333333
+skinparam linetype ortho
+skinparam nodesep 90
+skinparam ranksep 70
+skinparam rectangleBorderStyle dashed
+skinparam rectangleBorderColor #888888
+skinparam rectangleBackgroundColor #FFFFFF
+
+rectangle "Borde · camión" as EDGE {
+  component "Gateway telemático (TCU)\n//store & forward · DVR//" as TCU #E8D5F2
+}
+
+rectangle "Ingesta" as ING {
+  component "Emergency Intake API\n//mTLS · Container Apps//" as INT #F9D6D2
+  component "IoT Hub S3\n//telemetría//" as IOT
+  component "Agregador SMS\n//respaldo del pánico//" as SMS
+}
+
+rectangle "Carril de emergencia" as HOT {
+  queue "Service Bus Premium\n//cola prioritaria · geo-replicación//" as SBQ #F9D6D2
+  component "Dispatcher · Incident Service\n//≥ 2 réplicas en zonas distintas//" as DIS #F9D6D2
+  component "Playbook Orchestrator\n//Durable · catálogo versionado//" as ORQ #F9D6D2
+  component "Response Adapters\n//autoridades · socorro · propietario//" as ADP #F9D6D2
+  component "Consola del operador\n//SignalR//" as CON #F9D6D2
+  database "Cosmos DB\n//incidentes · Strong//" as COS
+}
+
+rectangle "Telemetría y datos" as STR {
+  queue "Event Hubs\n//32 particiones por vehículo//" as EH
+  component "Stream Analytics\n//geocercas · umbrales//" as ASA
+  database "Redis\n//último conocido//" as RED
+  database "Data Explorer\n//13 meses//" as ADX
+  database "Data Lake\n//5 años//" as ADLS
+  database "Azure SQL\n//agregados Plan Plus//" as SQL
+}
+
+TCU ==> INT : pánico
+TCU --> IOT
+TCU ..> SMS : sin ACK
+SMS ..> INT
+INT ==> SBQ
+IOT --> SBQ
+SBQ ==> DIS
+DIS --> COS
+DIS ==> ORQ
+DIS ==> CON
+ORQ ==> ADP
+
+IOT --> EH
+EH --> ASA
+EH --> RED
+EH --> ADX
+EH --> ADLS
+ADX --> SQL
+ASA --> DIS : anomalías
+
+legend bottom left
+<size:11>Línea gruesa = camino crítico del pánico. Punteada = respaldo por SMS.
+<size:11>IoT Hub entrega a Service Bus con priority=critical como segundo canal.
+endlegend
+
+@enduml

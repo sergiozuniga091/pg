@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Conceptos clave · CCS Arquitectura</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<header class="site-header">
+  <a class="brand" href="index.html"><span class="dot"></span> Pragma · Arquitectura CCS</a>
+  <button class="nav-toggle" aria-label="Abrir menú">&#9776;</button>
+  <nav class="main-nav">
+    <a href="index.html">Inicio</a>
+    <div class="nav-group">
+      <button class="nav-group-label" type="button">Negocio <span class="caret">▾</span></button>
+      <div class="nav-dropdown">
+        <a href="brief.html">Brief</a>
+        <a href="requisitos.html">Requisitos</a>
+        <a href="vision.html">Visión</a>
+        <a href="metodologia.html">Metodología</a>
+      </div>
+    </div>
+    <div class="nav-group">
+      <button class="nav-group-label" type="button">Arquitectura <span class="caret">▾</span></button>
+      <div class="nav-dropdown">
+        <a href="c4.html">C4</a>
+        <a href="secuencia.html">Secuencia</a>
+        <a href="despliegue.html">Despliegue</a>
+        <a href="calidad.html">Calidad</a>
+        <a href="sizing.html">Sizing</a>
+      </div>
+    </div>
+    <div class="nav-group">
+      <button class="nav-group-label" type="button">Decisiones <span class="caret">▾</span></button>
+      <div class="nav-dropdown">
+        <a href="adrs.html">ADRs</a>
+        <a href="arc42.html">arc42</a>
+        <a href="trazabilidad.html">Trazabilidad</a>
+      </div>
+    </div>
+    <div class="nav-group">
+      <button class="nav-group-label" type="button">Entrega <span class="caret">▾</span></button>
+      <div class="nav-dropdown">
+        <a href="roadmap.html">Roadmap</a>
+        <a href="guion.html">Guion</a>
+        <a href="presentacion.html">Presentación</a>
+      </div>
+    </div>
+    <div class="nav-group">
+      <button class="nav-group-label active" type="button">Más <span class="caret">▾</span></button>
+      <div class="nav-dropdown">
+        <a href="conceptos-clave.html" class="active">Conceptos clave</a>
+        <a href="estado.html">Estado</a>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<div class="page-banner">
+  <div class="section-inner">
+    <div class="crumb"><a href="index.html">Inicio</a> / Conceptos clave</div>
+    <h1>Conceptos clave</h1>
+    <p>Glosario vivo de términos técnicos y de negocio del proyecto CCS. Se completa a demanda.</p>
+  </div>
+</div>
+
+<section class="section bg-white">
+  <div class="section-inner">
+    <div class="adr-list" id="glosario">
+      <details class="adr-item" id="concepto-adls">
+        <summary><span class="adr-num">Concepto</span><span class="adr-title">ADLS (Azure Data Lake Storage Gen2)</span></summary>
+        <div class="adr-body">
+          <p><strong>Definición:</strong> servicio de almacenamiento de objetos de Azure optimizado para grandes volúmenes de datos analíticos (<em>data lake</em>), que combina la escalabilidad y el costo bajo de Blob Storage con un espacio de nombres jerárquico (carpetas reales) y permisos POSIX, pensado para cargas de trabajo de big data y retención de largo plazo.</p>
+          <p><strong>En el contexto de CCS:</strong> nivel "cold" (frío) de la arquitectura de almacenamiento de telemetría por niveles definida en <a class="ref" href="adrs.html#adr-007">ADR-007</a>, junto con Redis (hot) y <a class="ref" href="conceptos-clave.html#concepto-adx">ADX</a>/Fabric Eventhouse (warm). Recibe la telemetría cruda vía Event Hubs Capture y es donde se cumple la retención de 5 años del data lake exigida por S-13, a un costo mucho menor que mantenerla en el nivel warm. También almacena los clips de video de 90 días (<a class="ref" href="adrs.html#adr-008">ADR-008</a>).</p>
+        </div>
+      </details>
+      <details class="adr-item" id="concepto-adx">
+        <summary><span class="adr-num">Concepto</span><span class="adr-title">ADX (Azure Data Explorer)</span></summary>
+        <div class="adr-body">
+          <p><strong>Definición:</strong> motor de analítica columnar gestionado, optimizado para consultar grandes volúmenes de series de tiempo y datos de log/telemetría casi en tiempo real, con el lenguaje de consultas KQL y soporte nativo de agregaciones, vistas materializadas e ingesta continua desde fuentes de streaming como Event Hubs.</p>
+          <p><strong>En el contexto de CCS:</strong> nivel "warm" (tibio) de almacenamiento de telemetría en <a class="ref" href="adrs.html#adr-007">ADR-007</a>, junto con Redis (hot) y <a class="ref" href="conceptos-clave.html#concepto-adls">ADLS</a> (cold): guarda 13 meses de telemetría detallada, con vistas materializadas diarias/mensuales/anuales que alimentan la analítica del Plan Plus (R-09, QA-10) sin recalcular sobre datos crudos. También es una de las salidas nativas evaluadas para el procesamiento de streaming en <a class="ref" href="adrs.html#adr-004">ADR-004</a>. El riesgo de <em>lag</em> por <em>batching</em> por defecto (hasta 5 min) queda documentado en ADR-007, mitigable habilitando <em>streaming ingestion</em>.</p>
+        </div>
+      </details>
+      <details class="adr-item" id="concepto-agregador-local">
+        <summary><span class="adr-num">Concepto</span><span class="adr-title">Agregador local (SMS gateway)</span></summary>
+        <div class="adr-body">
+          <p><strong>Definición:</strong> proveedor intermediario que ofrece una API única para enviar mensajes (típicamente SMS, a veces voz) y los entrega a través de las operadoras móviles de un país o región, sin que la aplicación deba integrarse directamente con cada operador. Suele facturar por mensaje enviado y reportar el estado de entrega (enviado, entregado, fallido).</p>
+          <p><strong>En el contexto de CCS:</strong> según <a class="ref" href="adrs.html#adr-003">ADR-003</a>, Azure Communication Services no ofrece envío de SMS en Colombia (solo números <em>toll-free</em> de voz entrante), por lo que el canal de respaldo SMS del carril de emergencias (tercer canal, tras el primario por mTLS y el secundario por IoT Hub) requiere contratar un agregador local con cobertura en Colombia, marcado como <code>[Validar proveedor]</code> en el ADR. Ese agregador llama por webhook a la Emergency Intake API (firma HMAC + lista blanca de números de SIM) cuando el TCU no recibe ACK del canal primario en ≈ 5 s, cumpliendo QA-01 y QA-05.</p>
+        </div>
+      </details>
+      <details class="adr-item" id="concepto-azure-traffic-manager">
+        <summary><span class="adr-num">Concepto</span><span class="adr-title">Azure Traffic Manager</span></summary>
+        <div class="adr-body">
+          <p><strong>Definición:</strong> servicio de balanceo de carga a nivel de DNS que dirige a los clientes hacia el <em>endpoint</em> más adecuado entre varias regiones, según el método de enrutamiento configurado (prioridad, geográfico, rendimiento, ponderado), con monitoreo de salud (<em>health checks</em>) que excluye automáticamente un endpoint que deja de responder. Al operar en la capa DNS, no procesa el tráfico de la aplicación: solo resuelve a qué dirección debe conectarse el cliente.</p>
+          <p><strong>En el contexto de CCS:</strong> mecanismo de conmutación entre regiones de la Emergency Intake API según <a class="ref" href="adrs.html#adr-003">ADR-003</a> y <a class="ref" href="adrs.html#adr-012">ADR-012</a>: la Intake API está desplegada y activa en ambas regiones, y Traffic Manager usa <em>health checks</em> para dirigir al TCU hacia la región sana sin que este tenga que cambiar de URL. Es distinto de Front Door (capa de aplicación, con WAF) usado en la entrada global del tráfico de negocio (<a class="ref" href="c4.html">C4 L2</a>); aquí se eligió Traffic Manager por ser la ruta de failover DNS del carril crítico de emergencias.</p>
+        </div>
+      </details>
+      <details class="adr-item" id="concepto-blob-storage-inmutable">
+        <summary><span class="adr-num">Concepto</span><span class="adr-title">Blob Storage inmutable</span></summary>
+        <div class="adr-body">
+          <p><strong>Definición:</strong> política de retención con bloqueo (<em>WORM</em>, "write once, read many") sobre un contenedor de Azure Blob Storage, que impide modificar o eliminar un objeto durante un período fijo (o de forma indefinida en modo legal hold), incluso para la cuenta propietaria o un administrador con credenciales válidas. Se usa cuando un dato debe poder demostrarse, ante una auditoría o un proceso legal, como no alterado desde que se guardó.</p>
+          <p><strong>En el contexto de CCS:</strong> según <a class="ref" href="adrs.html#adr-008">ADR-008</a>, al abrirse un incidente el orquestador (<a class="ref" href="adrs.html#adr-005">ADR-005</a>) sube el clip de video del evento a un contenedor de Blob Storage con inmutabilidad habilitada, y registra su hash SHA-256 en el audit log para sostener la cadena de custodia (QA-07) ante autoridades o un eventual litigio. El acceso a ese clip se hace con URL SAS de corta duración (≤ 15 min) y queda registrado en una bitácora de auditoría también inmutable.</p>
+        </div>
+      </details>
+      <details class="adr-item" id="concepto-ddos">
+        <summary><span class="adr-num">Concepto</span><span class="adr-title">DDoS (Distributed Denial of Service)</span></summary>
+        <div class="adr-body">
+          <p><strong>Definición:</strong> ataque que busca dejar un servicio no disponible saturándolo con tráfico generado desde muchos orígenes distintos (a menudo una red de equipos comprometidos, o <em>botnet</em>), de forma que la capacidad legítima del sistema se agota atendiendo solicitudes maliciosas. Se mitiga con capas de protección especializadas (filtrado en el borde de la red, limpieza de tráfico, límites de tasa) antes de que el tráfico llegue a la aplicación.</p>
+          <p><strong>En el contexto de CCS:</strong> no hay un ADR que detalle explícitamente la protección DDoS; el diagrama de contenedores (<a class="ref" href="c4.html">C4 L2</a>) ubica Front Door + WAF como entrada global y punto natural para ese tipo de mitigación (Azure Front Door incluye protección DDoS de capa de red/transporte de forma predeterminada), y <a class="ref" href="adrs.html#adr-003">ADR-003</a> exige proteger la Emergency Intake API con mTLS, WAF y límite de tasa por dispositivo por ser una segunda superficie expuesta a internet. Queda <code>[Validar]</code> si se requiere además Azure DDoS Protection (plan IP) sobre la IP pública de algún recurso que no esté detrás de Front Door.</p>
+        </div>
+      </details>
+      <details class="adr-item" id="concepto-deduplicacion">
+        <summary><span class="adr-num">Concepto</span><span class="adr-title">Deduplicación</span></summary>
+        <div class="adr-body">
+          <p><strong>Definición:</strong> técnica para evitar procesar más de una vez el mismo evento o mensaje cuando este puede llegar duplicado, por ejemplo por reintentos del emisor, múltiples canales de entrega en paralelo o reenvíos tras un fallo de red. Normalmente se identifica cada evento con una clave única (un ID) y se descartan o ignoran las repeticiones ya procesadas, en vez de depender de que el transporte entregue cada mensaje exactamente una vez.</p>
+          <p><strong>En el contexto de CCS:</strong> necesaria en <a class="ref" href="adrs.html#adr-003">ADR-003</a>, donde el mismo evento de pánico puede llegar por tres canales (HTTPS/mTLS primario, IoT Hub <code>priority=critical</code> secundario y SMS vía <a class="ref" href="conceptos-clave.html#concepto-agregador-local">agregador local</a> como respaldo): las colas destino de rutas de IoT Hub no admiten sessions ni duplicate detection nativo de Service Bus, así que el despachador consume de forma idempotente, deduplicando por <code>eventId</code>. Esto cumple QA-05 (cero pánicos perdidos) sin generar incidentes duplicados en la central.</p>
+        </div>
+      </details>
+      <details class="adr-item" id="concepto-device-twins">
+        <summary><span class="adr-num">Concepto</span><span class="adr-title">Device twins</span></summary>
+        <div class="adr-body">
+          <p><strong>Definición:</strong> documento JSON que un servicio de IoT en la nube mantiene por cada dispositivo, con propiedades reportadas (estado que informa el dispositivo) y propiedades deseadas (configuración que la nube quiere aplicarle). Permite conocer y actualizar el estado de un dispositivo aunque esté desconectado en ese momento, sincronizando cuando vuelve a conectarse.</p>
+          <p><strong>En el contexto de CCS:</strong> capacidad nativa de Azure IoT Hub (junto con *direct methods*) para enviar comandos nube→dispositivo, como solicitar un clip de video bajo demanda (<a class="ref" href="requisitos.html#R-04">R-04</a>). Fue uno de los criterios de decisión en <a class="ref" href="adrs.html#adr-002">ADR-002</a>: la alternativa de Event Grid con broker MQTT quedó descartada en parte por no ofrecer device twins equivalentes.</p>
+        </div>
+      </details>
+      <details class="adr-item" id="concepto-dps">
+        <summary><span class="adr-num">Concepto</span><span class="adr-title">DPS (Device Provisioning Service)</span></summary>
+        <div class="adr-body">
+          <p><strong>Definición:</strong> servicio de aprovisionamiento "cero contacto" para dispositivos IoT, que asigna de forma automática y segura cada dispositivo al hub de IoT que le corresponde, usando una identidad criptográfica (p. ej. certificado X.509) en vez de credenciales compartidas. Permite dar de alta flotas grandes de dispositivos sin intervención manual por unidad.</p>
+          <p><strong>En el contexto de CCS:</strong> Azure Device Provisioning Service es la pieza de identidad elegida en <a class="ref" href="adrs.html#adr-002">ADR-002</a>, junto con IoT Hub tier S3, para dar de alta de forma segura los 20.000+ TCU (identidad X.509, QA-06). La misma CA de DPS autentica también al TCU ante la Emergency Intake API (<a class="ref" href="adrs.html#adr-003">ADR-003</a>). En la estrategia de DR (<a class="ref" href="adrs.html#adr-012">ADR-012</a>), los dispositivos se re-aprovisionan en el IoT Hub secundario a través de DPS en vez de esperar el failover del hub primario.</p>
+        </div>
+      </details>
+      <details class="adr-item" id="concepto-durable-functions">
+        <summary><span class="adr-num">Concepto</span><span class="adr-title">Durable Functions / Durable Task SDK</span></summary>
+        <div class="adr-body">
+          <p><strong>Definición:</strong> framework de orquestación con estado que permite escribir flujos de varios pasos (secuencias, <em>fan-out/fan-in</em>, timers duraderos, espera de eventos externos) como código normal, mientras el framework hace <em>checkpointing</em> automático del progreso: si el proceso se reinicia a mitad de una orquestación, esta continúa donde iba en vez de perder el estado. Corre tradicionalmente sobre Azure Functions (Durable Functions); el Durable Task SDK es la variante que puede hospedarse fuera de Functions, p. ej. en un contenedor normal.</p>
+          <p><strong>En el contexto de CCS:</strong> según <a class="ref" href="adrs.html#adr-005">ADR-005</a>, el motor elegido para orquestar <a class="ref" href="conceptos-clave.html#concepto-playbook">playbooks</a> y el flujo de aprobación de ventas &gt; 50 vehículos. La decisión concreta es Durable (vía Durable Task SDK) corriendo dentro de <strong>Azure Container Apps</strong> — el mismo hosting que el resto de microservicios (<a class="ref" href="adrs.html#adr-006">ADR-006</a>) — en vez de un plan Functions Premium aparte, con <a class="ref" href="conceptos-clave.html#concepto-durable-task-scheduler">Durable Task Scheduler</a> como backend de estado (entrega por <em>push</em>, no <em>polling</em>).</p>
+          <p><strong>Ejemplo ilustrativo</strong> de un orquestador de playbook (no es el contrato final, solo muestra el patrón):</p>
+          <pre class="code-block"><code>[Function(nameof(PanicPlaybookOrchestrator))]
+public static async Task RunPlaybook(
+    [OrchestrationTrigger] TaskOrchestrationContext context)
+{
+    var evento = context.GetInput&lt;PanicoEvent&gt;();
+
+    // Fan-out: dispara varias actividades EN PARALELO
+    var tareas = new List&lt;Task&gt;
+    {
+        context.CallActivityAsync("NotificarPropietario", evento),
+        context.CallActivityAsync("AlertarAutoridad", evento),
+        context.CallActivityAsync("SolicitarSocorro", evento),
+        context.CallActivityAsync("AsignarOperador", evento),
+        context.CallActivityAsync("PedirEvidenciaVideo", evento)
+    };
+
+    // Fan-in: espera a que todas terminen
+    await Task.WhenAll(tareas);
+
+    // Timer durable + espera de confirmación humana (máx. 2 min)
+    using var cts = new CancellationTokenSource();
+    var confirmacion = context.WaitForExternalEvent&lt;bool&gt;("OperadorConfirmo");
+    var timeout = context.CreateTimer(context.CurrentUtcDateTime.AddMinutes(2), cts.Token);
+
+    var ganador = await Task.WhenAny(confirmacion, timeout);
+    if (ganador == timeout)
+        await context.CallActivityAsync("EscalarAOperadorSenior", evento);
+    else
+        cts.Cancel();
+}</code></pre>
+          <table class="table-compact">
+            <thead><tr><th>Elemento del código</th><th>Capacidad de Durable</th><th>Por qué importa para QA-01 (p99 ≤ 3 s)</th></tr></thead>
+            <tbody>
+              <tr><td><code>Task.WhenAll(tareas)</code></td><td>Fan-out/fan-in nativo</td><td>Notificar propietario, autoridad, socorro, operador y video arrancan a la vez, no en secuencia</td></tr>
+              <tr><td><code>context.CreateTimer(...)</code></td><td>Timer durable</td><td>Espera sin bloquear un hilo/contenedor dedicado; sobrevive a un reinicio del proceso</td></tr>
+              <tr><td><code>WaitForExternalEvent</code></td><td>Espera de evento externo</td><td>Pausa hasta confirmación humana sin perder el estado de la orquestación</td></tr>
+              <tr><td>Todo el método</td><td><em>Checkpointing</em> automático</td><td>Si la réplica de Container Apps se reinicia a mitad de camino, retoma donde iba leyendo el estado desde Durable Task Scheduler</td></tr>
+            </tbody>
+          </table>
+          <p>En el diseño real, el orquestador es <strong>genérico</strong> e interpreta el catálogo de <a class="ref" href="conceptos-clave.html#concepto-playbook">playbooks</a> versionado como datos, en vez de tener un método por cada tipo de emergencia (QA-11).</p>
+        </div>
+      </details>
+      <details class="adr-item" id="concepto-durable-task-scheduler">
+        <summary><span class="adr-num">Concepto</span><span class="adr-title">Durable Task Scheduler</span></summary>
+        <div class="adr-body">
+          <p><strong>Definición:</strong> backend gestionado para orquestaciones <em>durable</em> (Durable Functions / Durable Task SDK): persiste el estado de cada orquestación (en qué paso va, qué actividades ya completaron, qué <em>timers</em> o eventos externos está esperando) para que, si el proceso que la ejecuta se reinicia o falla, la orquestación continúe desde donde quedó en vez de perder el progreso. Evita que cada equipo tenga que construir y operar su propio almacenamiento de estado de orquestación.</p>
+          <p><strong>En el contexto de CCS:</strong> pieza elegida en <a class="ref" href="adrs.html#adr-005">ADR-005</a> como backend de la orquestación de <a class="ref" href="conceptos-clave.html#concepto-playbook">playbooks</a> (Durable Functions o Durable Task SDK sobre Container Apps), con <em>fan-out/fan-in</em> nativo y <em>timers</em> duraderos para cumplir el p99 ≤ 3 s de QA-01. Tiene costo fijo incluso sin tráfico (consecuencia negativa documentada en el ADR). Su recuperación ante desastres nativa está en <em>preview</em>, por lo que en la región secundaria se despliega un scheduler propio y los incidentes en vuelo se reinician desde el estado persistido en el Incident Service (<a class="ref" href="adrs.html#adr-012">ADR-012</a>) <code>[Validar]</code>.</p>
+        </div>
+      </details>
+      <details class="adr-item" id="concepto-event-grid">
+        <summary><span class="adr-num">Concepto</span><span class="adr-title">Event Grid</span></summary>
+        <div class="adr-body">
+          <p><strong>Definición:</strong> servicio gestionado de enrutamiento de eventos (pub/sub) basado en el patrón <em>event-driven</em>, que entrega eventos desde distintos orígenes (recursos de Azure, aplicaciones propias, brokers MQTT) a múltiples suscriptores, con reintentos y filtrado por tipo o propiedad del evento.</p>
+          <p><strong>En el contexto de CCS:</strong> Event Grid con broker MQTT se evaluó en <a class="ref" href="adrs.html#adr-002">ADR-002</a> como alternativa para el ingreso de dispositivos: ofrece pub/sub MQTT bidireccional con autenticación X.509, pero se descartó para esa ruta porque no incluye DPS ni device twins ni carga de archivos, piezas que CCS necesita para el aprovisionamiento seguro de 20.000+ TCU (QA-06). La opción elegida fue IoT Hub + DPS.</p>
+        </div>
+      </details>
+      <details class="adr-item" id="concepto-event-hub">
+        <summary><span class="adr-num">Concepto</span><span class="adr-title">Event Hub (Azure Event Hubs)</span></summary>
+        <div class="adr-body">
+          <p><strong>Definición:</strong> servicio gestionado de ingesta de streaming de eventos a gran escala, compatible con el protocolo Kafka, que permite recibir millones de eventos por segundo desde muchos productores y que varios consumidores independientes (consumer groups) lean el mismo flujo en paralelo, con retención configurable del log de eventos.</p>
+          <p><strong>En el contexto de CCS:</strong> según <a class="ref" href="adrs.html#adr-004">ADR-004</a>, la telemetría enrutada por IoT Hub se consume a través de un endpoint compatible con Event Hubs para que Stream Analytics (y, de forma complementaria, Functions/contenedores) la enriquezca y evalúe contra reglas de geocercas, umbrales y detenciones no planeadas en ≤ 15 s (QA-04), sin perder mensajes en pico (QA-02). Es también el equivalente gestionado que reemplazó a Kafka en <a class="ref" href="adrs.html#adr-001">ADR-001</a> (ver <a class="ref" href="conceptos-clave.html#concepto-kafka">Kafka</a>).</p>
+        </div>
+      </details>
+      <details class="adr-item" id="concepto-fan-out-fan-in">
+        <summary><span class="adr-num">Concepto</span><span class="adr-title">Fan-out/fan-in</span></summary>
+        <div class="adr-body">
+          <p><strong>Definición:</strong> patrón de orquestación en el que una tarea se divide en varias subtareas que se ejecutan en paralelo (<em>fan-out</em>) y, una vez todas terminan, sus resultados se combinan o se espera a que todas completen antes de continuar (<em>fan-in</em>). Reduce la latencia total de un flujo con pasos independientes, frente a ejecutarlos uno tras otro de forma secuencial.</p>
+          <p><strong>En el contexto de CCS:</strong> según <a class="ref" href="adrs.html#adr-005">ADR-005</a>, el <em>fan-out/fan-in</em> nativo de Durable Functions fue uno de los criterios de decisión frente a Logic Apps, un motor BPMN (Camunda) y código propio: al disparar un <a class="ref" href="conceptos-clave.html#concepto-playbook">playbook</a>, sus acciones (notificar autoridad, notificar socorro, asignar operador) arrancan en paralelo sin coordinación manual, ayudando a cumplir el p99 ≤ 3 s de QA-01. <a class="ref" href="adrs.html#adr-006">ADR-006</a> señala además un <em>fan-in</em> complejo (consumidores de cola/streaming) como uno de los motivos para descartar Azure App Service en el hosting de microservicios.</p>
+        </div>
+      </details>
+      <details class="adr-item" id="concepto-geocerca">
+        <summary><span class="adr-num">Concepto</span><span class="adr-title">Geocerca (geofence)</span></summary>
+        <div class="adr-body">
+          <p><strong>Definición:</strong> perímetro virtual definido sobre un mapa (un polígono o un círculo alrededor de un punto) que, combinado con la posición GPS de un dispositivo, permite generar un evento automático cuando el dispositivo entra, sale o permanece fuera de esa zona. No requiere infraestructura física: es una regla geoespacial evaluada contra coordenadas.</p>
+          <p><strong>En el contexto de CCS:</strong> una de las reglas declarativas de primer nivel que evalúa el procesador de streaming (<a class="ref" href="adrs.html#adr-004">ADR-004</a>), junto con umbrales de temperatura y detención no planeada. QA-04 exige detectar una detención &gt; 10 min fuera de una geocerca autorizada en ≤ 15 s. Las geocercas se gestionan como <strong>datos de referencia</strong> en Stream Analytics (no como código), lo que permite al jefe de la central crear o ajustar una sin desplegar, cumpliendo QA-11.</p>
+        </div>
+      </details>
+      <details class="adr-item" id="concepto-georeplicacion-sincrona-rpo-0">
+        <summary><span class="adr-num">Concepto</span><span class="adr-title">Georeplicación síncrona (RPO 0)</span></summary>
+        <div class="adr-body">
+          <p><strong>Definición:</strong> copia de los datos hacia una región secundaria confirmando la escritura como exitosa solo cuando ambas regiones la han persistido, en vez de replicar en segundo plano (asíncrono). Esto garantiza <strong>RPO 0</strong> (<em>Recovery Point Objective</em> cero: ningún dato confirmado se pierde si la región primaria cae), a costa de mayor latencia en cada escritura y de depender de que la región secundaria esté sana para poder confirmar.</p>
+          <p><strong>En el contexto de CCS:</strong> mecanismo elegido en <a class="ref" href="adrs.html#adr-012">ADR-012</a> para cumplir el RPO 0 de QA-03 en pánicos e incidentes: la cola de emergencias usa <strong>Service Bus Geo-Replication síncrona</strong> (con promoción automatizada por runbook) y los incidentes en Cosmos DB usan una sola región de escritura con consistencia <strong>Strong</strong>. Es la contrapartida, en RPO, del RTO 5-15 min que exige la estrategia activo-pasivo <em>warm standby</em> frente a cold standby (RTO en horas-días) y activo-activo (RTO en segundos, pero infraestructura duplicada). Como consecuencia negativa documentada en el ADR, si la región secundaria cae, el runbook degrada la replicación a modo asíncrono.</p>
+        </div>
+      </details>
+      <details class="adr-item" id="concepto-idempotencia">
+        <summary><span class="adr-num">Concepto</span><span class="adr-title">Idempotencia</span></summary>
+        <div class="adr-body">
+          <p><strong>Definición:</strong> propiedad de una operación que, al ejecutarse más de una vez con la misma entrada, produce el mismo resultado que ejecutarla una sola vez, sin efectos secundarios adicionales (p. ej. sin generar un segundo registro o una segunda notificación). Es la base para poder reintentar una operación con seguridad cuando no se sabe si el primer intento tuvo éxito.</p>
+          <p><strong>En el contexto de CCS:</strong> el despachador de la cola de emergencias (<a class="ref" href="adrs.html#adr-003">ADR-003</a>) consume de forma idempotente, usando el <code>eventId</code> como clave para detectar y descartar reprocesos del mismo pánico llegado por más de uno de los tres canales (HTTPS/mTLS, IoT Hub <code>priority=critical</code>, SMS vía <a class="ref" href="conceptos-clave.html#concepto-agregador-local">agregador local</a>). Es el mecanismo que hace posible la <a class="ref" href="conceptos-clave.html#concepto-deduplicacion">deduplicación</a> sin generar incidentes duplicados en la central, cumpliendo QA-05.</p>
+        </div>
+      </details>
+      <details class="adr-item" id="concepto-identidad-x509">
+        <summary><span class="adr-num">Concepto</span><span class="adr-title">Identidad X.509</span></summary>
+        <div class="adr-body">
+          <p><strong>Definición:</strong> mecanismo de identidad digital basado en certificados que siguen el estándar X.509, cada uno con una clave pública, los datos del titular (dispositivo, servicio o persona) y la firma de una autoridad certificadora (CA) que da fe de su validez. A diferencia de una credencial compartida (usuario/contraseña, clave simétrica), el certificado permite verificar quién es el emisor sin transmitir un secreto, y revocar el acceso de una identidad puntual sin afectar a las demás.</p>
+          <p><strong>En el contexto de CCS:</strong> identidad criptográfica de cada uno de los 20.000+ TCU, emitida por la misma CA usada por <a class="ref" href="conceptos-clave.html#concepto-dps">DPS</a> para su aprovisionamiento (<a class="ref" href="adrs.html#adr-002">ADR-002</a>) y validada también por la Emergency Intake API vía <a class="ref" href="conceptos-clave.html#concepto-mtls">mTLS</a> (<a class="ref" href="adrs.html#adr-003">ADR-003</a>), cumpliendo el requisito de autenticación fuerte por dispositivo de QA-06. Sostiene además el enfoque "cero contacto" de alta de flota: cada TCU se identifica con su propio certificado en vez de una clave compartida entre todos los dispositivos, y un TCU comprometido se da de baja revocando solo su certificado, sin rotar credenciales en el resto de la flota.</p>
+        </div>
+      </details>
+      <details class="adr-item" id="concepto-intake-api">
+        <summary><span class="adr-num">Concepto</span><span class="adr-title">Intake API (Emergency Intake API)</span></summary>
+        <div class="adr-body">
+          <p><strong>Definición:</strong> API dedicada, expuesta de forma independiente de la ruta de ingesta masiva de telemetría, para recibir eventos críticos de baja frecuencia pero alta prioridad directamente desde el dispositivo. Al aislarla en un recurso propio, su procesamiento no compite por capacidad con el tráfico masivo, y puede tener controles de seguridad y escalado específicos (autenticación mutua, límite de tasa por dispositivo).</p>
+          <p><strong>En el contexto de CCS:</strong> la <strong>Emergency Intake API</strong> es el canal primario del botón de pánico y accidente en <a class="ref" href="adrs.html#adr-003">ADR-003</a>: se despliega en Container Apps con <code>clientCertificateMode: require</code> (mTLS, certificado X.509 de la misma CA de DPS) y el TCU la llama directo por HTTPS, sin pasar por IoT Hub. Esto evita que el traffic shaping de IoT Hub (<a class="ref" href="conceptos-clave.html#concepto-throttling">throttling</a>) retrase el cumplimiento de QA-01 (p99 ≤ 3 s). También recibe, por webhook, el canal de respaldo SMS desde el <a class="ref" href="conceptos-clave.html#concepto-agregador-local">agregador local</a>.</p>
+        </div>
+      </details>
+      <details class="adr-item" id="concepto-iot-hub-s3">
+        <summary><span class="adr-num">Concepto</span><span class="adr-title">IoT Hub (tier S3)</span></summary>
+        <div class="adr-body">
+          <p><strong>Definición:</strong> Azure IoT Hub es un servicio PaaS para la ingesta bidireccional de datos de dispositivos IoT a escala, con identidad por dispositivo, comandos nube→dispositivo (device twins, direct methods) y enrutamiento de mensajes. Se ofrece en tiers (B1/B2/B3, S1/S2/S3) que determinan el throughput por unidad; el tier S3 es el de mayor capacidad de la familia "Standard", con soporte de mensajería bidireccional completa.</p>
+          <p><strong>En el contexto de CCS:</strong> el tier elegido en <a class="ref" href="adrs.html#adr-002">ADR-002</a> es <strong>IoT Hub S3, 2 unidades</strong> (12.000 envíos/s, frente a los 10.000 msg/s de diseño con holgura 2x, QA-02). Con tier S2 se habrían necesitado ~84 unidades, inviable en costo y operación; S3 se eligió precisamente para mantener la ruta de ingesta de los 20.000+ TCU en un número manejable de unidades (ver <a class="ref" href="sizing.html">sizing §3.2</a>).</p>
+        </div>
+      </details>
+      <details class="adr-item" id="concepto-jitter-backoff-en-firmware">
+        <summary><span class="adr-num">Concepto</span><span class="adr-title">Jitter/backoff en firmware</span></summary>
+        <div class="adr-body">
+          <p><strong>Definición:</strong> estrategia de reconexión que, en lugar de que todos los clientes reintenten de inmediato tras perder conexión, introduce un retraso creciente entre intentos (<em>backoff</em>, típicamente exponencial) y una variación aleatoria sobre ese retraso (<em>jitter</em>). El <em>jitter</em> evita que miles de dispositivos reintenten exactamente al mismo tiempo (efecto "estampida" o <em>thundering herd</em>), y el <em>backoff</em> evita que los reintentos agraven una sobrecarga ya existente en el servidor.</p>
+          <p><strong>En el contexto de CCS:</strong> mitigación de firmware para el riesgo RS-01 (reconexión masiva de los 20.000+ TCU tras una caída de red celular o un <a class="ref" href="conceptos-clave.html#concepto-georeplicacion-sincrona-rpo-0">failover regional</a>, que puede superar los 10.000 msg/s de diseño), documentada en <a class="ref" href="sizing.html#RS-01">sizing §RS-01</a> y en <a class="ref" href="adrs.html#adr-012">ADR-012</a>. Se combina con el límite de 6.000 conexiones nuevas/s por unidad <a class="ref" href="conceptos-clave.html#concepto-iot-hub-s3">IoT Hub S3</a> y con el marcado de la telemetría acumulada como <code>replay</code> en una ruta de baja prioridad, para que la reconexión masiva no desplace a los mensajes en tiempo real ni comprometa QA-02.</p>
+        </div>
+      </details>
+      <details class="adr-item" id="concepto-kafka">
+        <summary><span class="adr-num">Concepto</span><span class="adr-title">Kafka (Apache Kafka)</span></summary>
+        <div class="adr-body">
+          <p><strong>Definición:</strong> plataforma de streaming de eventos distribuida y de código abierto, usada para publicar, almacenar y procesar flujos de datos en tiempo real a gran escala, con retención configurable y múltiples consumidores independientes sobre el mismo log de eventos.</p>
+          <p><strong>En el contexto de CCS:</strong> Kafka (sobre Kubernetes) se evaluó en <a class="ref" href="adrs.html#adr-001">ADR-001</a> como parte de la opción "agnóstica de nube", descartada porque trasladaría a CCS la operación del clúster y de la alta disponibilidad que un PaaS como Azure ya resuelve. La plataforma elegida usa Event Hubs (compatible con el protocolo Kafka) como su equivalente gestionado para streaming de telemetría (<a class="ref" href="adrs.html#adr-004">ADR-004</a>).</p>
+        </div>
+      </details>
+      <details class="adr-item" id="concepto-keda">
+        <summary><span class="adr-num">Concepto</span><span class="adr-title">KEDA (Kubernetes Event-Driven Autoscaling)</span></summary>
+        <div class="adr-body">
+          <p><strong>Definición:</strong> proyecto de código abierto que extiende el autoescalado horizontal de Kubernetes para que las réplicas de una aplicación escalen según métricas externas de eventos (profundidad de una cola, tasa de mensajes en un tema, etc.), en vez de solo CPU/memoria, incluyendo la posibilidad de escalar a cero cuando no hay carga.</p>
+          <p><strong>En el contexto de CCS:</strong> según <a class="ref" href="adrs.html#adr-006">ADR-006</a>, Azure Container Apps trae KEDA integrado de forma nativa (a diferencia de AKS, donde habría que instalarlo y operarlo manualmente), lo que habilita el autoescalado dirigido por eventos (profundidad de colas de Service Bus/Event Hubs, HTTP) sin configuración adicional. Es uno de los factores detrás de elegir Container Apps como hosting único de microservicios (P10, QA-02, QA-08), fijando <code>min-replicas ≥ 1</code> solo en los componentes de la ruta crítica para evitar <em>cold start</em>.</p>
+        </div>
+      </details>
+      <details class="adr-item" id="concepto-kyc">
+        <summary><span class="adr-num">Concepto</span><span class="adr-title">KYC (Know Your Customer)</span></summary>
+        <div class="adr-body">
+          <p><strong>Definición:</strong> conjunto de procesos regulatorios para verificar la identidad de un cliente antes de iniciar una relación comercial (quién es, que el documento es auténtico y que la persona presente coincide con él), usado principalmente en sectores financieros y de servicios regulados para prevenir fraude, suplantación y lavado de activos.</p>
+          <p><strong>En el contexto de CCS:</strong> parte de la verificación de identidad que exige el flujo de venta digital (<a class="ref" href="requisitos.html#R-06">R-06</a>). Por S-10, el KYC/biometría se <strong>contrata a un proveedor externo</strong> (buy, no build), en vez de construirlo internamente.</p>
+        </div>
+      </details>
+      <details class="adr-item" id="concepto-mqtt">
+        <summary><span class="adr-num">Concepto</span><span class="adr-title">MQTT</span></summary>
+        <div class="adr-body">
+          <p><strong>Definición:</strong> Message Queuing Telemetry Transport: protocolo de mensajería liviano, de tipo publicador/suscriptor, diseñado para dispositivos con poco ancho de banda o conectividad inestable. Se transporta típicamente sobre TCP y suele cifrarse con TLS.</p>
+          <p><strong>En el contexto de CCS:</strong> protocolo con el que el gateway telemático (TCU) se conecta a Azure IoT Hub, cifrado con TLS y autenticado con certificado X.509 de la misma CA de DPS, según el diagrama de contenedores C4 L2. El perfil MQTT v5 de IoT Hub se evaluó como alternativa de ingesta en <a class="ref" href="adrs.html#adr-002">ADR-002</a>, pero se descartó para producción crítica por estar en preview y disponible solo en tier S1; queda como ruta de evolución si sale de preview con SLA productivo.</p>
+        </div>
+      </details>
+      <details class="adr-item" id="concepto-mtls">
+        <summary><span class="adr-num">Concepto</span><span class="adr-title">mTLS (mutual TLS)</span></summary>
+        <div class="adr-body">
+          <p><strong>Definición:</strong> variante de TLS (el protocolo de cifrado de transporte que usa HTTPS) en la que no solo el servidor presenta un certificado para que el cliente verifique su identidad, sino que el cliente también presenta uno propio, validado por el servidor contra una autoridad certificadora de confianza. Ambas partes se autentican mutuamente antes de intercambiar datos, sin depender de una contraseña o token adicional.</p>
+          <p><strong>En el contexto de CCS:</strong> mecanismo de autenticación del TCU ante la Emergency Intake API, canal primario del botón de pánico (<a class="ref" href="adrs.html#adr-003">ADR-003</a>): el TCU presenta un certificado X.509 emitido por la misma CA que usa DPS para aprovisionarlo (<a class="ref" href="adrs.html#adr-002">ADR-002</a>), y la Intake API (Container Apps con <code>clientCertificateMode: require</code>) lo valida antes de aceptar el evento. Evita credenciales compartidas y permite revocar el acceso de un TCU comprometido revocando su certificado (QA-06).</p>
+        </div>
+      </details>
+      <details class="adr-item" id="concepto-p99">
+        <summary><span class="adr-num">Concepto</span><span class="adr-title">p99 (percentil 99)</span></summary>
+        <div class="adr-body">
+          <p><strong>Definición:</strong> medida estadística de rendimiento: el valor de latencia (o tiempo de respuesta) por debajo del cual cae el 99 % de las mediciones. Se usa en vez del promedio porque un promedio puede ocultar casos extremos; el p99 expone la experiencia del "peor" 1 % de las solicitudes, relevante cuando ese 1 % importa (p. ej. una emergencia).</p>
+          <p><strong>En el contexto de CCS:</strong> métrica central de QA-01: el botón de pánico debe iniciar el playbook en <strong>p99 ≤ 3 s</strong> desde la recepción en la nube, incluso durante un pico de telemetría de 5.000-10.000 msg/s. Esta meta aparece como criterio de validación en <a class="ref" href="adrs.html#adr-003">ADR-003</a> (carril prioritario de emergencias) y en <a class="ref" href="adrs.html#adr-005">ADR-005</a> (orquestación de playbooks), y se mide también como p95 de lectura en <a class="ref" href="adrs.html#adr-007">ADR-007</a> (almacenamiento de telemetría, QA-10).</p>
+        </div>
+      </details>
+      <details class="adr-item" id="concepto-playbook">
+        <summary><span class="adr-num">Concepto</span><span class="adr-title">Playbook</span></summary>
+        <div class="adr-body">
+          <p><strong>Definición:</strong> secuencia predefinida de pasos o acciones (notificaciones, verificaciones, escalamientos) que se ejecuta ante un tipo de evento conocido, para estandarizar la respuesta y reducir el tiempo de reacción humana. Suele definirse de forma declarativa, en un catálogo versionado, en vez de como código, para poder ajustarlo sin un despliegue.</p>
+          <p><strong>En el contexto de CCS:</strong> según <a class="ref" href="adrs.html#adr-005">ADR-005</a>, cada tipo de emergencia (pánico, accidente, etc.) dispara un playbook orquestado por Durable (Functions o Task SDK) sobre Container Apps: sus acciones (notificar autoridad, notificar socorro, asignar operador) arrancan en paralelo (<em>fan-out</em>) para cumplir el p99 ≤ 3 s de QA-01, y las que requieren confirmación humana usan <em>timers</em> con escalamiento. El catálogo de playbooks es versionado y editable sin desplegar código, lo que permite al jefe de la central crear un nuevo tipo de emergencia en ≤ 1 día (QA-11).</p>
+          <p><strong>Ejemplo ilustrativo</strong> (estructura simplificada, no es un contrato definitivo): un playbook es un documento de datos, no código; para soportar un nuevo tipo de emergencia basta con publicar un documento nuevo.</p>
+          <pre class="code-block"><code>{
+  "playbookId": "panico-v3",
+  "tipoEmergencia": "PANICO",
+  "pasos": [
+    { "accion": "notificar", "canal": "push", "destinatario": "central-monitoreo", "timeoutSeg": 5 },
+    { "accion": "notificar", "canal": "sms", "destinatario": "central-monitoreo", "condicion": "sin-ack-en-paso-1" },
+    { "accion": "iniciar-clip-video", "duracionSeg": 30 },
+    { "accion": "escalar", "destinatario": "policia-local", "condicion": "sin-ack-en-60s" }
+  ]
+}</code></pre>
+        </div>
+      </details>
+      <details class="adr-item" id="concepto-rto-y-rpo">
+        <summary><span class="adr-num">Concepto</span><span class="adr-title">RTO y RPO</span></summary>
+        <div class="adr-body">
+          <p><strong>Definición:</strong> dos métricas estándar de continuidad de negocio y recuperación ante desastres. El <strong>RTO</strong> (<em>Recovery Time Objective</em>) es el tiempo máximo tolerable en que un servicio puede estar caído tras un incidente antes de restablecerse. El <strong>RPO</strong> (<em>Recovery Point Objective</em>) es la cantidad máxima de datos, medida en tiempo, que se puede permitir perder (p. ej. RPO 15 min significa que, en el peor caso, se pierden los últimos 15 minutos de datos no replicados). Ambos se definen por componente o proceso, no de forma única para todo el sistema.</p>
+          <p><strong>En el contexto de CCS:</strong> metas centrales de QA-03 y base de la estrategia de DR en <a class="ref" href="adrs.html#adr-012">ADR-012</a>: emergencias (pánico, accidente) exigen <strong>RTO 5-15 min / RPO 0</strong>, mientras que venta y Plan Plus toleran <strong>RTO 4 h / RPO 15 min</strong>. Esta diferencia de exigencia por componente es la que lleva a elegir activo-pasivo <em>warm standby</em> (en vez de cold standby, que no cumple el RTO de emergencias, ni activo-activo, que duplicaría infraestructura sin necesidad en los componentes de RPO más laxo) y a usar <a class="ref" href="conceptos-clave.html#concepto-georeplicacion-sincrona-rpo-0">georeplicación síncrona</a> solo donde el RPO 0 lo exige (cola de emergencias, Cosmos DB de incidentes).</p>
+        </div>
+      </details>
+      <details class="adr-item" id="concepto-tcu">
+        <summary><span class="adr-num">Concepto</span><span class="adr-title">TCU (Telematics Control Unit)</span></summary>
+        <div class="adr-body">
+          <p><strong>Definición:</strong> unidad de control telemático instalada en un vehículo, que integra posicionamiento GPS, conectividad celular y sensores (y, en algunos casos, cámara), y actúa como gateway entre el vehículo y una plataforma en la nube: reporta telemetría de forma periódica y recibe comandos o configuración remota.</p>
+          <p><strong>En el contexto de CCS:</strong> el dispositivo de borde de toda la plataforma, referenciado en el diagrama C4 L2 de contenedores. Se conecta a Azure IoT Hub por <a class="ref" href="conceptos-clave.html#concepto-mqtt">MQTT</a> con certificado X.509 emitido por la misma CA de <a class="ref" href="conceptos-clave.html#concepto-dps">DPS</a> (<a class="ref" href="adrs.html#adr-002">ADR-002</a>), y llama directo por HTTPS/mTLS a la <a class="ref" href="conceptos-clave.html#concepto-intake-api">Emergency Intake API</a> como canal primario del pánico, persistiendo el evento hasta recibir ACK (<a class="ref" href="adrs.html#adr-003">ADR-003</a>). El dimensionamiento de la flota (20.000+ TCU) es la base de QA-02, QA-06 y QA-08.</p>
+        </div>
+      </details>
+      <details class="adr-item" id="concepto-throttling">
+        <summary><span class="adr-num">Concepto</span><span class="adr-title">Throttling (traffic shaping)</span></summary>
+        <div class="adr-body">
+          <p><strong>Definición:</strong> mecanismo de un servicio para limitar o retrasar solicitudes cuando se supera una cuota de uso, en vez de rechazarlas de inmediato o dejar que degraden el sistema sin control. Suele encolar o retrasar las solicitudes excedentes (lo que sube la latencia) y, si la saturación persiste, responde con un código de error como HTTP 429 ("Too Many Requests").</p>
+          <p><strong>En el contexto de CCS:</strong> comportamiento documentado de Azure IoT Hub (RS-02, <a class="ref" href="adrs.html#adr-002">ADR-002</a>): sobre el umbral de la unidad aplica <em>traffic shaping</em> (encola, sube la latencia y luego responde 429), y agregar más unidades no mejora la latencia. Por esto el canal primario del botón de pánico no depende de la misma cola que la telemetría masiva, sino de un carril prioritario dedicado (<a class="ref" href="adrs.html#adr-003">ADR-003</a>), para cumplir el p99 ≤ 3 s de QA-01 incluso si IoT Hub está en throttling.</p>
+        </div>
+      </details>
+      <details class="adr-item" id="concepto-toll-free">
+        <summary><span class="adr-num">Concepto</span><span class="adr-title">Toll-free</span></summary>
+        <div class="adr-body">
+          <p><strong>Definición:</strong> número telefónico cuyo costo de llamada lo asume quien lo recibe en vez de quien llama, identificado por prefijos reservados que varían según el país (p. ej. series 800/900). Se usa típicamente para líneas de atención al cliente o servicios de voz entrante, y no implica, por sí solo, capacidad de enviar o recibir SMS.</p>
+          <p><strong>En el contexto de CCS:</strong> según <a class="ref" href="adrs.html#adr-003">ADR-003</a>, en Colombia Azure Communication Services solo ofrece números toll-free de voz entrante, sin soporte de SMS. Esta limitación es la razón por la que el canal de respaldo SMS del carril de emergencias (QA-01, QA-05) no puede resolverse con ACS y requiere contratar un <a class="ref" href="conceptos-clave.html#concepto-agregador-local">agregador local</a> con cobertura en el país.</p>
+        </div>
+      </details>
+      <details class="adr-item" id="concepto-webrtc-turn">
+        <summary><span class="adr-num">Concepto</span><span class="adr-title">WebRTC con servidor TURN</span></summary>
+        <div class="adr-body">
+          <p><strong>Definición:</strong> WebRTC es un conjunto de APIs y protocolos abiertos para comunicación de audio, video y datos en tiempo real directamente entre navegadores o dispositivos (peer-to-peer), sin necesidad de plugins. Cuando ambos extremos están detrás de NAT/firewall y no logran conectarse de forma directa (p. ej. CGNAT en redes celulares, que no permite conexiones entrantes), se recurre a un servidor <strong>TURN</strong> (Traversal Using Relays around NAT) que actúa de intermediario, retransmitiendo el tráfico de media entre ambos extremos.</p>
+          <p><strong>En el contexto de CCS:</strong> según <a class="ref" href="adrs.html#adr-008">ADR-008</a>, el video en vivo bajo demanda del camión (solo durante incidentes activos; el streaming continuo queda descartado por costo) se transmite por WebRTC con servidor TURN, porque las redes celulares del <a class="ref" href="conceptos-clave.html#concepto-tcu">TCU</a> usan CGNAT y no permiten conexiones entrantes directas al camión. Es parte de la deuda aceptada del ADR: el video en vivo depende de la conectividad disponible en ese momento (S-05) y exige operar el servidor TURN.</p>
+        </div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div>© Pragma · Evaluación de arquitectura de soluciones — Proyecto CCS</div>
+  <div><a href="estado.html">Siguiente: Estado del proyecto →</a></div>
+</footer>
+
+<script src="vendor/mermaid.min.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

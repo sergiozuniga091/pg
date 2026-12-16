@@ -1,0 +1,54 @@
+@startwbs Calidad_01_Arbol_utilidad
+
+<style>
+wbsDiagram {
+  BackGroundColor #F5F9FF
+  LineColor #888888
+  FontName Segoe UI
+  FontSize 12
+  .aa {
+    BackGroundColor #c0392b
+    FontColor white
+    LineColor #7b241c
+  }
+  .am {
+    BackGroundColor #e67e22
+    FontColor white
+    LineColor #9c640c
+  }
+  .other {
+    BackGroundColor #2e86c1
+    FontColor white
+    LineColor #1b4f72
+  }
+}
+</style>
+
+* Utilidad\nCCS
+** Rendimiento
+*** QA-01 Pánico → playbook iniciado\np99 ≤ 3 s · (A,A) <<aa>>
+*** QA-02 5.000 msg/s × 5 min\nsin pérdida, lag ≤ 30 s · (A,A) <<aa>>
+*** QA-04 Anomalía detectada\n≤ 15 s · (A,M) <<am>>
+*** QA-10 Dashboard Plus\np95 ≤ 3 s · (M,M) <<other>>
+** Disponibilidad
+*** QA-03 Recorrido de emergencia 99,95 %\nRTO 5-15 min · RPO 0 incidentes · (A,A) <<aa>>
+*** QA-05 Cero pánicos perdidos en cobertura\ndatos o SMS · (A,A) <<aa>>
+** Seguridad y\nprivacidad
+*** QA-06 Solo dispositivos\ncon identidad X.509 · (A,M) <<am>>
+*** QA-07 Video de cabina con acceso\nauditado, Ley 1581 · (A,M) <<am>>
+*** QA-14 Aislamiento de datos\nentre clientes · (A,M) <<am>>
+** Escalabilidad
+*** QA-08 Duplicar flota\nsin rediseño · (A,M) <<am>>
+** Modificabilidad
+*** QA-11 Nuevo tipo de emergencia\nsin despliegue, ≤ 1 día · (A,B) <<other>>
+** Operabilidad
+*** QA-12 Traza E2E de un pánico\npor correlationId · (M,B) <<other>>
+*** QA-13 Costo por camión/mes\nvisible · (M,B) <<other>>
+** Experiencia de\nusuario
+*** QA-09 Venta online ≤ 15 min\nauto-aprobada · (A,M) <<am>>
+
+legend bottom left
+  <size:10>Color del escenario = prioridad (Importancia,Dificultad): rojo (A,A) · naranja (A,M) · azul (M,M)/(A,B)/(M,B)</size>
+endlegend
+
+@endwbs

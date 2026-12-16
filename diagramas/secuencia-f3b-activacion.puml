@@ -1,0 +1,38 @@
+@startuml F3B_Activacion
+
+skinparam shadowing false
+skinparam defaultFontName Segoe UI
+skinparam ArrowColor #333333
+skinparam sequenceParticipantBorderColor #888888
+skinparam sequenceParticipantBackgroundColor #F5F9FF
+skinparam sequenceLifeLineBorderColor #AAAAAA
+skinparam noteBackgroundColor #FFFBE6
+skinparam noteBorderColor #D8C376
+
+autonumber
+
+participant "Service Bus Topic" as TOP
+participant "Accounts Service" as ACC
+participant "Entra External ID" as EID
+participant "Billing Service" as BIL
+participant "Payment Adapter y pasarela" as PAY
+participant "Proveedor de factura DIAN" as DIA
+participant "Device Provisioning Service" as DPS
+participant "Cliente" as CLI
+
+TOP -> ACC : ContractSigned
+ACC -> EID : Crear tenant y usuario administrador
+EID --> CLI : Invitación de acceso
+TOP -> BIL : ContractSigned
+BIL -> BIL : Crear suscripción y calendario de cobro
+BIL -> PAY : Solicitar autorización de cobro recurrente
+PAY --> CLI : Autoriza tarjeta tokenizada o débito automático
+CLI --> PAY : Autorización
+PAY --> BIL : Token de cobro
+BIL -> DIA : Emitir factura electrónica
+DIA --> BIL : Validada por la DIAN
+BIL -> TOP : Publicar InstallationScheduled
+TOP -> DPS : Registrar dispositivos del tenant para aprovisionar
+note over DPS : El TCU se aprovisiona al encenderse en la instalación
+
+@enduml

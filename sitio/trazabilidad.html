@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Matriz de trazabilidad · CCS Arquitectura</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<header class="site-header">
+  <a class="brand" href="index.html"><span class="dot"></span> Pragma · Arquitectura CCS</a>
+  <button class="nav-toggle" aria-label="Abrir menú">&#9776;</button>
+  <nav class="main-nav">
+    <a href="index.html">Inicio</a>
+    <div class="nav-group">
+      <button class="nav-group-label" type="button">Negocio <span class="caret">▾</span></button>
+      <div class="nav-dropdown">
+        <a href="brief.html">Brief</a>
+        <a href="requisitos.html">Requisitos</a>
+        <a href="vision.html">Visión</a>
+        <a href="metodologia.html">Metodología</a>
+      </div>
+    </div>
+    <div class="nav-group">
+      <button class="nav-group-label" type="button">Arquitectura <span class="caret">▾</span></button>
+      <div class="nav-dropdown">
+        <a href="c4.html">C4</a>
+        <a href="secuencia.html">Secuencia</a>
+        <a href="despliegue.html">Despliegue</a>
+        <a href="calidad.html">Calidad</a>
+        <a href="sizing.html">Sizing</a>
+      </div>
+    </div>
+    <div class="nav-group">
+      <button class="nav-group-label active" type="button">Decisiones <span class="caret">▾</span></button>
+      <div class="nav-dropdown">
+        <a href="adrs.html">ADRs</a>
+        <a href="arc42.html">arc42</a>
+        <a href="trazabilidad.html" class="active">Trazabilidad</a>
+      </div>
+    </div>
+    <div class="nav-group">
+      <button class="nav-group-label" type="button">Entrega <span class="caret">▾</span></button>
+      <div class="nav-dropdown">
+        <a href="roadmap.html">Roadmap</a>
+        <a href="guion.html">Guion</a>
+        <a href="presentacion.html">Presentación</a>
+      </div>
+    </div>
+    <div class="nav-group">
+      <button class="nav-group-label" type="button">Más <span class="caret">▾</span></button>
+      <div class="nav-dropdown">
+        <a href="conceptos-clave.html">Conceptos clave</a>
+        <a href="estado.html">Estado</a>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<div class="page-banner">
+  <div class="section-inner">
+    <div class="crumb"><a href="index.html">Inicio</a> / Matriz de trazabilidad</div>
+    <h1>Matriz de trazabilidad</h1>
+    <p>
+      <span class="badge badge-revision">En revisión · Entregable 8</span>
+      Cada requerimiento del brief (R-xx), su atributo de calidad relacionado (QA-xx), la decisión
+      de arquitectura que lo resuelve (ADR) y la fase del roadmap donde se construye.
+    </p>
+  </div>
+</div>
+
+<section class="section bg-white">
+  <div class="section-inner">
+    <div class="callout">
+      Fuente de los IDs: <a href="requisitos.html">Requisitos</a> (R-xx), <a href="calidad.html">Calidad</a> (QA-xx),
+      <a href="adrs.html">ADRs</a> y <a href="roadmap.html">Roadmap</a> (F0–F5). Si un requisito no tiene QA o ADR asociado
+      es porque es puramente funcional y se resuelve en el diseño de componentes, no en una decisión arquitectónica dedicada.
+    </div>
+
+    <h3 class="subsection-title" id="requisitos-calidad">Requisitos → calidad → decisiones → roadmap</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Requisito</th><th>Resumen</th><th>QA relacionado</th><th>ADR relacionado</th><th>Fase</th></tr></thead>
+        <tbody>
+          <tr><td><a class="ref" href="requisitos.html#R-01">R-01</a></td><td>Ejecutar playbook de emergencia en el menor tiempo posible</td><td><a class="ref" href="calidad.html#QA-01">QA-01</a></td><td><a href="adrs.html#adr-003">ADR-003</a> <a href="adrs.html#adr-005">ADR-005</a></td><td>F0</td></tr>
+          <tr><td><a class="ref" href="requisitos.html#R-02">R-02</a></td><td>Informar a autoridades, socorro y propietario</td><td><a class="ref" href="calidad.html#QA-01">QA-01</a></td><td><a href="adrs.html#adr-005">ADR-005</a></td><td>F0</td></tr>
+          <tr><td><a class="ref" href="requisitos.html#R-03">R-03</a></td><td>Procesar hasta 5.000 señales/s por 5 min</td><td><a class="ref" href="calidad.html#QA-02">QA-02</a></td><td><a href="adrs.html#adr-002">ADR-002</a> <a href="adrs.html#adr-004">ADR-004</a></td><td>F1</td></tr>
+          <tr><td><a class="ref" href="requisitos.html#R-04">R-04</a></td><td>Consolidar y analizar telemetría por camión</td><td><a class="ref" href="calidad.html#QA-04">QA-04</a></td><td><a href="adrs.html#adr-004">ADR-004</a> <a href="adrs.html#adr-007">ADR-007</a></td><td>F1</td></tr>
+          <tr><td><a class="ref" href="requisitos.html#R-05">R-05</a></td><td>Gestionar video de 2 cámaras por camión</td><td><a class="ref" href="calidad.html#QA-07">QA-07</a></td><td><a href="adrs.html#adr-008">ADR-008</a></td><td>F2</td></tr>
+          <tr><td><a class="ref" href="requisitos.html#R-06">R-06</a></td><td>Digitalizar venta: identidad, ingresos, reglas</td><td><a class="ref" href="calidad.html#QA-09">QA-09</a></td><td><a href="adrs.html#adr-014">ADR-014</a></td><td>F3</td></tr>
+          <tr><td><a class="ref" href="requisitos.html#R-07">R-07</a></td><td>Firma del Manager en contratos &gt; 50 vehículos</td><td>—</td><td><a href="adrs.html#adr-014">ADR-014</a></td><td>F3</td></tr>
+          <tr><td><a class="ref" href="requisitos.html#R-08">R-08</a></td><td>Canal online: app móvil o portal responsive</td><td><a class="ref" href="calidad.html#QA-09">QA-09</a></td><td><a href="adrs.html#adr-010">ADR-010</a></td><td>F3</td></tr>
+          <tr><td><a class="ref" href="requisitos.html#R-09">R-09</a></td><td>Plan Plus: estadísticas diaria/mensual/anual</td><td><a class="ref" href="calidad.html#QA-10">QA-10</a></td><td><a href="adrs.html#adr-007">ADR-007</a> <a href="adrs.html#adr-013">ADR-013</a></td><td>F4</td></tr>
+          <tr><td><a class="ref" href="requisitos.html#R-10">R-10</a></td><td>Plan Plus: administración de alertas</td><td>—</td><td><a href="adrs.html#adr-010">ADR-010</a></td><td>F4</td></tr>
+          <tr><td><a class="ref" href="requisitos.html#R-11">R-11</a></td><td>Plan Plus: módulo financiero (facturas y pagos)</td><td>—</td><td><a href="adrs.html#adr-011">ADR-011</a></td><td>F4</td></tr>
+          <tr><td><a class="ref" href="requisitos.html#R-12">R-12</a></td><td>Plan Plus: usuarios y roles</td><td><a class="ref" href="calidad.html#QA-14">QA-14</a></td><td><a href="adrs.html#adr-009">ADR-009</a></td><td>F4</td></tr>
+          <tr><td><a class="ref" href="requisitos.html#R-13">R-13</a></td><td>Botón de pánico por camión</td><td><a class="ref" href="calidad.html#QA-01">QA-01</a> <a class="ref" href="calidad.html#QA-05">QA-05</a></td><td><a href="adrs.html#adr-002">ADR-002</a> <a href="adrs.html#adr-003">ADR-003</a></td><td>F0</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="subsection-title" id="calidad-decisiones">Atributos de calidad sin requisito funcional directo</h3>
+    <p class="legend">Escenarios ATAM-lite que nacen de restricciones o supuestos, no de un requisito R-xx explícito.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>QA</th><th>Resumen</th><th>Origen</th><th>ADR relacionado</th></tr></thead>
+        <tbody>
+          <tr><td><a class="ref" href="calidad.html#QA-03">QA-03</a></td><td>Falla una zona o la región primaria</td><td><a class="ref" href="requisitos.html#S-12">S-12</a></td><td><a href="adrs.html#adr-012">ADR-012</a></td></tr>
+          <tr><td><a class="ref" href="calidad.html#QA-06">QA-06</a></td><td>Identidad X.509 obligatoria para dispositivos</td><td><a class="ref" href="requisitos.html#S-02">S-02</a></td><td><a href="adrs.html#adr-002">ADR-002</a></td></tr>
+          <tr><td><a class="ref" href="calidad.html#QA-08">QA-08</a></td><td>Duplicar la flota sin rediseño</td><td><a class="ref" href="requisitos.html#S-01">S-01</a></td><td><a href="adrs.html#adr-002">ADR-002</a> <a href="adrs.html#adr-006">ADR-006</a></td></tr>
+          <tr><td><a class="ref" href="calidad.html#QA-11">QA-11</a></td><td>Nuevo tipo de emergencia sin desplegar código</td><td><a class="ref" href="requisitos.html#R-01">R-01</a></td><td><a href="adrs.html#adr-005">ADR-005</a></td></tr>
+          <tr><td><a class="ref" href="calidad.html#QA-12">QA-12</a></td><td>Trazabilidad end-to-end de un incidente</td><td><a class="ref" href="requisitos.html#R-02">R-02</a></td><td><a href="adrs.html#adr-003">ADR-003</a></td></tr>
+          <tr><td><a class="ref" href="calidad.html#QA-13">QA-13</a></td><td>Costo por camión/mes visible</td><td><a class="ref" href="requisitos.html#S-01">S-01</a></td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout">
+      <strong>Cobertura:</strong> los 13 requisitos del brief (R-01 a R-13) tienen al menos un ADR o QA asociado;
+      las excepciones (R-07, R-10, R-11) son reglas de negocio o configuración que se resuelven en el diseño de
+      componentes del ADR de venta/Plan Plus, no requieren una decisión arquitectónica propia.
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div>© Pragma · Evaluación de arquitectura de soluciones — Proyecto CCS</div>
+  <div><a href="estado.html">Siguiente: Estado del proyecto →</a></div>
+</footer>
+
+</body>
+</html>

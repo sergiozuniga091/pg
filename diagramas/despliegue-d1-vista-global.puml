@@ -1,0 +1,55 @@
+@startuml D1_Vista_global
+
+skinparam shadowing false
+skinparam defaultFontName Segoe UI
+skinparam nodeBackgroundColor #F5F9FF
+skinparam cloudBackgroundColor #FFFFFF
+skinparam ArrowColor #333333
+skinparam linetype ortho
+skinparam nodesep 120
+skinparam ranksep 100
+skinparam rectangleBackgroundColor #FFFFFF
+skinparam rectangleBorderColor #888888
+skinparam rectangleBorderStyle dashed
+
+node "Gateway telemático (TCU)" as TCU
+actor "Clientes, operadores\ny Manager" as USR
+
+rectangle "Servicios globales de Azure" as GLB {
+  node "Device Provisioning Service\n//servicio global//" as DPS
+  node "Front Door + WAF\n//servicio global//" as FD
+  node "Traffic Manager\n//Emergency Intake API//" as TM
+  node "Entra External ID y Entra ID\n//servicio global//" as EID
+}
+
+node "East US 2 · Primaria" as PRI {
+  component "Carril de emergencias, streaming,\ndatos y negocio\n//detalle en D2 y D3//" as P1
+}
+
+node "Central US · Secundaria (warm standby)" as SEC {
+  component "Carril de emergencias en espera,\nréplicas mínimas\n//detalle en D2 y D3//" as S1
+}
+
+node "Operación y gobierno transversal" as OPS {
+  component "Key Vault · Azure Monitor y Log Analytics ·\nAzure Policy · IaC" as O1
+}
+
+TCU --> TM : HTTPS mTLS
+TCU --> DPS : MQTT o AMQP
+USR --> FD
+USR ..> EID
+TM --> P1
+TM ..> S1 : conmutación
+DPS --> P1
+FD --> P1
+P1 ===> S1 : Service Bus Geo-Replication síncrona\nCosmos DB Strong*
+P1 ....> S1 : Backups geo-redundantes\nde SQL e IaC
+O1 ..> P1
+O1 ..> S1
+
+legend bottom left
+  <size:10>* Cosmos DB Strong: nivel de consistencia más estricto. Cada lectura devuelve la última escritura confirmada y la escritura
+  <size:10>se confirma solo cuando la región secundaria también la recibe (RPO 0), a costa de mayor latencia de escritura.
+endlegend
+
+@enduml

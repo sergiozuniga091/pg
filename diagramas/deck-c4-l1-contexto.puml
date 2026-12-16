@@ -1,0 +1,49 @@
+@startuml Deck_C4_L1_Contexto
+
+top to bottom direction
+skinparam shadowing false
+skinparam defaultFontName Segoe UI
+skinparam ArrowColor #333333
+skinparam linetype ortho
+skinparam nodesep 50
+skinparam ranksep 70
+skinparam rectangleBorderStyle dashed
+skinparam rectangleBorderColor #888888
+skinparam rectangleBackgroundColor #FFFFFF
+
+actor "Conductor\n//presiona el pánico//" as CON
+
+component "Gateway telemático (TCU)\n//sensores · GPS · 2 cámaras · pánico//" as TCU #E8D5F2
+
+component "**Plataforma CCS**\nCentral de emergencias\nVentas digitales · Plan Plus" as CCS #C0392B
+
+rectangle "Usuarios de la plataforma" as P {
+  component "Operador de la central\n//supervisa incidentes//" as OPE #DCE9F7
+  component "Prospecto\n//contrata online//" as PRO #DCE9F7
+  component "Usuario del cliente\n//Plan Plus: 3 roles//" as CLI #DCE9F7
+  component "Manager CCS\n//firma > 50 vehículos//" as MGR #DCE9F7
+  component "Técnico instalador\n//activa dispositivos//" as TEC #DCE9F7
+}
+
+rectangle "Emergencia" as EM {
+  component "Autoridades" as AUT #E5E8E8
+  component "Organismos de socorro" as SOC #E5E8E8
+  component "Propietario y contactos" as OWN #E5E8E8
+}
+
+rectangle "Proveedores contratados" as PV {
+  component "KYC · riesgo · firma electrónica" as ORI #E5E8E8
+  component "Pasarela de pagos · facturación DIAN" as FIN #E5E8E8
+  component "SMS · voz · email · push" as COM #E5E8E8
+}
+
+CON --> TCU : pánico
+TCU ---> CCS : telemetría, eventos y clips
+CCS ---> TCU : comandos y video
+
+P --> CCS : app, portal y consola
+
+CCS --> EM : alerta y asistencia
+CCS --> PV : verifica, cobra y notifica
+
+@enduml

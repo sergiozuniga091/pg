@@ -1,0 +1,50 @@
+@startuml F3A_Originacion
+
+skinparam shadowing false
+skinparam defaultFontName Segoe UI
+skinparam ArrowColor #333333
+skinparam sequenceParticipantBorderColor #888888
+skinparam sequenceParticipantBackgroundColor #F5F9FF
+skinparam sequenceLifeLineBorderColor #AAAAAA
+skinparam noteBackgroundColor #FFFBE6
+skinparam noteBorderColor #D8C376
+
+autonumber
+
+participant "Cliente" as CLI
+participant "Sales Service (reglas)" as SAL
+participant "KYC Adapter" as KYC
+participant "Risk Adapter" as RSK
+participant "Flujo de aprobación (Durable)" as FLU
+participant "Manager CCS" as MGR
+participant "Signature Adapter" as SIG
+participant "Service Bus Topic" as TOP
+
+CLI -> SAL : Solicitud de contratación (vehículos, plan)
+SAL -> KYC : Verificar identidad
+KYC --> SAL : Resultado KYC
+SAL -> RSK : Consultar riesgo crediticio
+RSK --> SAL : Puntaje de riesgo
+SAL -> SAL : Evaluar reglas comerciales
+alt Rechazada por KYC, riesgo o reglas
+  SAL --> CLI : Solicitud rechazada con motivo
+else Hasta 50 vehículos y auto-aprobada
+  SAL -> SIG : Solicitar firma del cliente
+  SIG --> CLI : Enlace de firma
+  CLI -> SIG : Firma el contrato
+else Más de 50 vehículos
+  SAL -> FLU : Iniciar flujo de aprobación
+  FLU -> MGR : Tarea en la bandeja con timer de SLA
+  opt SLA vencido
+    FLU -> MGR : Escalamiento a un segundo aprobador
+  end
+  MGR --> FLU : Aprueba
+  FLU -> SIG : Firma del Manager y luego del cliente
+  SIG --> CLI : Enlace de firma
+  CLI -> SIG : Firma el contrato
+end
+SIG --> SAL : Contrato firmado
+SAL -> TOP : Publicar ContractSigned
+note over KYC, SIG : Si un proveedor no responde, la solicitud queda en espera y pasa a revisión manual
+
+@enduml

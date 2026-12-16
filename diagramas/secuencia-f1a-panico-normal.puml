@@ -1,0 +1,44 @@
+@startuml F1A_Panico_normal
+
+skinparam shadowing false
+skinparam defaultFontName Segoe UI
+skinparam ArrowColor #333333
+skinparam sequenceParticipantBorderColor #888888
+skinparam sequenceParticipantBackgroundColor #F5F9FF
+skinparam sequenceLifeLineBorderColor #AAAAAA
+skinparam noteBackgroundColor #FFFBE6
+skinparam noteBorderColor #D8C376
+
+autonumber
+
+participant "Gateway telemático (TCU)" as TCU
+participant "Emergency Intake API" as INT
+participant "Service Bus Premium (cola)" as SBQ
+participant "Dispatcher" as DIS
+participant "Incident Service" as INC
+participant "Playbook Orchestrator" as ORQ
+participant "Response Adapters" as ADP
+participant "Consola (SignalR)" as CON
+
+TCU -> INT : POST evento de pánico (mTLS, eventId, GPS)
+note over INT : Aquí arranca el reloj de QA-01
+INT -> SBQ : Enviar mensaje (priority=critical)
+note over SBQ : Geo-Replication síncrona, commit en 2 regiones
+SBQ --> INT : Confirmación de commit
+INT --> TCU : ACK 202 (el TCU libera el evento persistido)
+SBQ -> DIS : Entrega por push (siempre activo, ≥2 réplicas)
+DIS -> INC : Crear incidente (dedup por eventId)
+INC --> DIS : incidentId (Cosmos DB, Strong)
+par Fan-out
+  DIS -> CON : Alerta en vivo al operador
+else
+  DIS -> ORQ : Iniciar playbook (versión vigente)
+  par Acciones del playbook
+    ORQ -> ADP : Notificar contactos, autoridades y SMS
+  else
+    ORQ -> CON : Proponer asignación de operador
+  end
+end
+note over ORQ, CON : Inicio del playbook ≈1,5 s frente al objetivo de 3 s
+
+@enduml

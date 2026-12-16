@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CCS · Arquitectura de Soluciones | Pragma</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<header class="site-header">
+  <a class="brand" href="index.html"><span class="dot"></span> Pragma · Arquitectura CCS</a>
+  <button class="nav-toggle" aria-label="Abrir menú">&#9776;</button>
+  <nav class="main-nav">
+    <a href="index.html" class="active">Inicio</a>
+    <div class="nav-group">
+      <button class="nav-group-label" type="button">Negocio <span class="caret">▾</span></button>
+      <div class="nav-dropdown">
+        <a href="brief.html">Brief</a>
+        <a href="requisitos.html">Requisitos</a>
+        <a href="vision.html">Visión</a>
+        <a href="metodologia.html">Metodología</a>
+      </div>
+    </div>
+    <div class="nav-group">
+      <button class="nav-group-label" type="button">Arquitectura <span class="caret">▾</span></button>
+      <div class="nav-dropdown">
+        <a href="c4.html">C4</a>
+        <a href="secuencia.html">Secuencia</a>
+        <a href="despliegue.html">Despliegue</a>
+        <a href="calidad.html">Calidad</a>
+        <a href="sizing.html">Sizing</a>
+      </div>
+    </div>
+    <div class="nav-group">
+      <button class="nav-group-label" type="button">Decisiones <span class="caret">▾</span></button>
+      <div class="nav-dropdown">
+        <a href="adrs.html">ADRs</a>
+        <a href="arc42.html">arc42</a>
+        <a href="trazabilidad.html">Trazabilidad</a>
+      </div>
+    </div>
+    <div class="nav-group">
+      <button class="nav-group-label" type="button">Entrega <span class="caret">▾</span></button>
+      <div class="nav-dropdown">
+        <a href="roadmap.html">Roadmap</a>
+        <a href="guion.html">Guion</a>
+        <a href="presentacion.html">Presentación</a>
+      </div>
+    </div>
+    <div class="nav-group">
+      <button class="nav-group-label" type="button">Más <span class="caret">▾</span></button>
+      <div class="nav-dropdown">
+        <a href="conceptos-clave.html">Conceptos clave</a>
+        <a href="estado.html">Estado</a>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="eyebrow">Evaluación de arquitectura de soluciones</div>
+  <h1>Plataforma CCS — Monitoreo, emergencias y ventas digitales para flotas</h1>
+  <p class="lead">
+    Documentación de arquitectura para Compañía Colombiana de Seguimiento de Vehículos (CCS),
+    construida con TOGAF ADM, arc42, C4 Model y ATAM-lite. Central de emergencias 24/7,
+    originación digital de contratos y experiencia Plan Plus para una flota de 20.000 camiones.
+  </p>
+  <div class="hero-meta">Entrega: viernes · Cliente ficticio: CCS · Autor: equipo de arquitectura</div>
+  <a class="cta-btn" href="brief.html">Empezar por el brief</a>
+</section>
+
+<!-- ============ ÍNDICE DE BIENVENIDA ============ -->
+<section id="indice" class="section bg-white">
+  <div class="section-inner">
+    <div class="section-kicker">Índice de bienvenida</div>
+    <h2 class="section-title">Diez páginas, un recorrido completo por la arquitectura</h2>
+    <p class="section-lead">
+      Cada bloque de la documentación vive en su propia página — contenido completo, no enlaces a
+      archivos externos. Elige por dónde empezar:
+    </p>
+    <div class="cards-grid cols-4">
+      <a class="card card-link" href="brief.html"><span class="icon">🎯</span><h4>1 · Brief del reto</h4><p>Objetivo, contexto y reto planteados por CCS para el ejercicio.</p></a>
+      <a class="card card-link" href="requisitos.html"><span class="icon">📋</span><h4>2 · Requerimientos y supuestos</h4><p>Lo que dice el enunciado (R-xx) y lo que se asume de forma explícita (S-xx).</p></a>
+      <a class="card card-link" href="vision.html"><span class="icon">🧭</span><h4>3 · Visión de negocio</h4><p>AS-IS/TO-BE, drivers, principios, value streams y mapa de dominios.</p></a>
+      <a class="card card-link" href="metodologia.html"><span class="icon">📐</span><h4>4 · Metodología</h4><p>TOGAF ADM, arc42, C4 Model, ATAM-lite y ADRs.</p></a>
+      <a class="card card-link" href="c4.html"><span class="icon">🧩</span><h4>5 · C4 — Contexto y contenedores</h4><p>Vista de sistema y 4 vistas de contenedores, con zoom.</p></a>
+      <a class="card card-link" href="calidad.html"><span class="icon">⚖️</span><h4>6 · Atributos de calidad</h4><p>Árbol de utilidad y 14 escenarios priorizados (ATAM-lite).</p></a>
+      <a class="card card-link" href="sizing.html"><span class="icon">📊</span><h4>7 · Sizing y riesgos</h4><p>Volumetría, dimensionamiento de ingesta y riesgos.</p></a>
+      <a class="card card-link" href="adrs.html"><span class="icon">📝</span><h4>8 · ADRs</h4><p>14 decisiones de arquitectura con recomendación preliminar.</p></a>
+      <a class="card card-link" href="conceptos-clave.html"><span class="icon">📚</span><h4>9 · Conceptos clave</h4><p>Glosario vivo de términos, completado a demanda.</p></a>
+      <a class="card card-link" href="estado.html"><span class="icon">📌</span><h4>10 · Estado del proyecto</h4><p>Qué está listo, en revisión, propuesto o pendiente.</p></a>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div>© Pragma · Evaluación de arquitectura de soluciones — Proyecto CCS</div>
+  <div>Página de inicio</div>
+</footer>
+
+</body>
+</html>

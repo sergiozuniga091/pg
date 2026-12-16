@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Vista de despliegue · CCS Arquitectura</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<header class="site-header">
+  <a class="brand" href="index.html"><span class="dot"></span> Pragma · Arquitectura CCS</a>
+  <button class="nav-toggle" aria-label="Abrir menú">&#9776;</button>
+  <nav class="main-nav">
+    <a href="index.html">Inicio</a>
+    <div class="nav-group">
+      <button class="nav-group-label" type="button">Negocio <span class="caret">▾</span></button>
+      <div class="nav-dropdown">
+        <a href="brief.html">Brief</a>
+        <a href="requisitos.html">Requisitos</a>
+        <a href="vision.html">Visión</a>
+        <a href="metodologia.html">Metodología</a>
+      </div>
+    </div>
+    <div class="nav-group">
+      <button class="nav-group-label active" type="button">Arquitectura <span class="caret">▾</span></button>
+      <div class="nav-dropdown">
+        <a href="c4.html">C4</a>
+        <a href="secuencia.html">Secuencia</a>
+        <a href="despliegue.html" class="active">Despliegue</a>
+        <a href="calidad.html">Calidad</a>
+        <a href="sizing.html">Sizing</a>
+      </div>
+    </div>
+    <div class="nav-group">
+      <button class="nav-group-label" type="button">Decisiones <span class="caret">▾</span></button>
+      <div class="nav-dropdown">
+        <a href="adrs.html">ADRs</a>
+        <a href="arc42.html">arc42</a>
+        <a href="trazabilidad.html">Trazabilidad</a>
+      </div>
+    </div>
+    <div class="nav-group">
+      <button class="nav-group-label" type="button">Entrega <span class="caret">▾</span></button>
+      <div class="nav-dropdown">
+        <a href="roadmap.html">Roadmap</a>
+        <a href="guion.html">Guion</a>
+        <a href="presentacion.html">Presentación</a>
+      </div>
+    </div>
+    <div class="nav-group">
+      <button class="nav-group-label" type="button">Más <span class="caret">▾</span></button>
+      <div class="nav-dropdown">
+        <a href="conceptos-clave.html">Conceptos clave</a>
+        <a href="estado.html">Estado</a>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<div class="page-banner">
+  <div class="section-inner">
+    <div class="crumb"><a href="index.html">Inicio</a> / Vista de despliegue</div>
+    <h1>Vista de despliegue — dos regiones, warm standby</h1>
+    <p>
+      <span class="badge badge-revision">En revisión · F4</span>
+      Dónde corre cada componente, con qué redundancia y cómo se recupera ante la pérdida de una región.
+    </p>
+  </div>
+</div>
+
+<section class="section bg-white">
+  <div class="section-inner">
+    <p class="section-lead">
+      Se usan <strong>East US 2</strong> (primaria) y <strong>Central US</strong> (secundaria), un par de regiones oficial de Azure
+      (<a href="requisitos.html">S-12</a>). La estrategia es <em>warm standby</em> por carriles, según el
+      <a href="adrs.html">ADR-012</a>: el carril de emergencias tiene RPO 0 y el resto se restaura por backups e IaC.
+    </p>
+      <h3 class="subsection-title">D1 · Vista global</h3>
+    <figure class="diagram-card diagram-static">
+      <a href="img/despliegue-d1-vista-global.png" target="_blank" rel="noopener" title="Abrir en otra pestaña">
+        <img src="img/despliegue-d1-vista-global.png" alt="D1 · Vista global de despliegue">
+      </a>
+      <figcaption>Clic en la imagen para abrirla en otra pestaña y ampliarla con el zoom del navegador.</figcaption>
+    </figure>
+
+    <h3 class="subsection-title">D2 · Plano crítico por región (carril de emergencias)</h3>
+    <p class="section-lead">
+      Los mismos componentes en ambas regiones. En la secundaria el Dispatcher y la Intake API están activos, mientras que Service Bus
+      queda inaccesible hasta que se promueve.
+    </p>
+    <figure class="diagram-card diagram-static">
+      <a href="img/despliegue-d2-plano-critico.png" target="_blank" rel="noopener" title="Abrir en otra pestaña">
+        <img src="img/despliegue-d2-plano-critico.png" alt="D2 · Plano crítico por región">
+      </a>
+      <figcaption>Clic en la imagen para abrirla en otra pestaña y ampliarla con el zoom del navegador.</figcaption>
+    </figure>
+    <p>
+      SignalR Service y el audit log inmutable también se despliegan en ambas regiones (ver tabla). Línea punteada = camino que solo se
+      activa tras la conmutación.
+    </p>
+
+    <h3 class="subsection-title">D3 · Plano de datos, streaming y negocio</h3>
+    <p class="section-lead">
+      En la secundaria solo se mantiene lo mínimo. El resto se despliega por IaC al conmutar, con un RTO de 4 h para venta y Plan Plus.
+    </p>
+    <figure class="diagram-card diagram-static">
+      <a href="img/despliegue-d3-plano-datos.png" target="_blank" rel="noopener" title="Abrir en otra pestaña">
+        <img src="img/despliegue-d3-plano-datos.png" alt="D3 · Plano de datos, streaming y negocio">
+      </a>
+      <figcaption>Clic en la imagen para abrirla en otra pestaña y ampliarla con el zoom del navegador.</figcaption>
+    </figure>
+
+    <h3 class="subsection-title">Servicios, redundancia y recuperación</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Servicio</th><th>SKU / tier</th><th>Redundancia en la primaria</th><th>Estrategia en la secundaria</th><th>ADR</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Emergency Intake API</td><td>Container Apps (mTLS, ≥ 2 réplicas)</td><td>Zone-redundant</td><td>Activa en ambas, tras Traffic Manager</td><td>ADR-003, ADR-012</td></tr>
+          <tr><td>Service Bus Premium (emergencias)</td><td>Premium, DLQ</td><td>Zone-redundant</td><td>Geo-Replication síncrona. Promoción manual por runbook (RTO 5–15 min <code>[Validar]</code>)</td><td>ADR-012</td></tr>
+          <tr><td>Cola de contingencia de la Intake secundaria</td><td>Azure Storage Queue</td><td>No aplica (solo existe en la secundaria)</td><td>Retiene el pánico mientras Service Bus se promueve y luego se drena <code>[Validar]</code></td><td>ADR-012</td></tr>
+          <tr><td>Dispatcher, Incident Service y Orquestador</td><td>Container Apps (≥ 2 réplicas en zonas distintas)</td><td>Zone-redundant</td><td>Réplicas mínimas siempre encendidas</td><td>ADR-005, ADR-012</td></tr>
+          <tr><td>Durable Task Scheduler</td><td>Por región <code>[Validar SKU]</code></td><td>Zonal según SKU <code>[Validar]</code></td><td>Scheduler propio. Reanudación desde Cosmos con idempotencia</td><td>ADR-005</td></tr>
+          <tr><td>Cosmos DB (incidentes)</td><td>Una región de escritura, consistencia Strong</td><td>Zone-redundant</td><td>Réplica regional, RPO 0</td><td>ADR-012</td></tr>
+          <tr><td>IoT Hub</td><td>S3 × 2 unidades (uno por región)</td><td>Zona de disponibilidad de la región</td><td>Hub propio. Los TCU se re-aprovisionan vía DPS</td><td>ADR-003, ADR-012</td></tr>
+          <tr><td>Device Provisioning Service</td><td>Estándar (global)</td><td>Servicio global</td><td>Apunta a los dos IoT Hubs</td><td>ADR-012</td></tr>
+          <tr><td>SignalR Service</td><td>Premium <code>[Validar]</code></td><td>Zone-redundant</td><td>Instancia propia por región</td><td>ADR-005</td></tr>
+          <tr><td>Event Hubs</td><td>Standard, 32 particiones, auto-inflate 10–20 TU</td><td>Zone-redundant</td><td>Sin réplica activa. Se despliega por IaC <code>[Validar]</code></td><td>ADR-004, ADR-007</td></tr>
+          <tr><td>Stream Analytics</td><td>Streaming Units según sizing</td><td>Según región</td><td>Por IaC. Detección de borde cubre pánico e impacto mientras tanto</td><td>ADR-004</td></tr>
+          <tr><td>Azure Managed Redis</td><td>Según sizing</td><td>Zone-redundant</td><td>Se reconstruye desde la telemetría entrante</td><td>ADR-007</td></tr>
+          <tr><td>Azure Data Explorer</td><td>Según sizing</td><td>Zone-redundant</td><td>Por IaC. Histórico en ADLS</td><td>ADR-007</td></tr>
+          <tr><td>ADLS Gen2 (Capture, evidencias)</td><td>Blob con inmutabilidad</td><td>ZRS</td><td>GRS para evidencias y archivo <code>[Validar]</code></td><td>ADR-007, ADR-008</td></tr>
+          <tr><td>Azure SQL (venta y Plan Plus)</td><td>Según sizing</td><td>Zone-redundant</td><td>Backups geo-redundantes e IaC. Objetivo RPO 15 min y RTO 4 h <code>[Validar]</code></td><td>ADR-012</td></tr>
+          <tr><td>Servicios de negocio</td><td>Container Apps tras API Management</td><td>Zone-redundant</td><td>Por IaC en la secundaria</td><td>ADR-011, ADR-014</td></tr>
+          <tr><td>Front Door + WAF</td><td>Premium <code>[Validar]</code></td><td>Servicio global</td><td>Origen alterno hacia la secundaria</td><td>ADR-012</td></tr>
+          <tr><td>Entra External ID y Entra ID</td><td>—</td><td>Servicio global</td><td>Sin acción. El RBAC de los recursos va en el IaC</td><td>ADR-009</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout">
+      <strong>Riesgo a validar: RPO de Azure SQL.</strong> El ADR-012 declara RPO 15 min con backups geo-redundantes. La documentación de
+      Microsoft indica que el <em>geo-restore</em> tiene un RPO típico de hasta 1 h y un tiempo de recuperación que puede ser de horas según el
+      tamaño. Para cumplir 15 min haría falta <em>failover group</em> o geo-replicación activa <code>[Validar]</code>.
+    </div>
+    <div class="callout">
+      <strong>Otros puntos a validar.</strong> Private Link de Front Door hacia API Management. Plan de capacidad de las Container Apps en la
+      secundaria. Que el RBAC y las políticas se apliquen desde el IaC en ambas regiones.
+    </div>
+
+    <h3 class="subsection-title">Evidencia · Disponibilidad regional de los servicios</h3>
+    <p class="section-lead">
+      Comprobación del 15-dic-2026 contra el catálogo público de precios de Azure
+      (<code>https://prices.azure.com/api/retail/prices</code>, sin autenticación), filtrando por <code>serviceName</code> y
+      <code>armRegionName</code> (<code>eastus2</code>, <code>centralus</code>). Si el servicio tiene precio en la región, se ofrece comercialmente allí.
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Servicio</th><th>Filtro usado</th><th>East US 2</th><th>Central US</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>IoT Hub S3</td><td>IoT Hub · SKU S3</td><td>Sí</td><td>Sí</td></tr>
+          <tr><td>Service Bus Premium</td><td>Service Bus · SKU Premium</td><td>Sí</td><td>Sí</td></tr>
+          <tr><td>Azure Data Explorer</td><td>Azure Data Explorer</td><td>Sí</td><td>Sí</td></tr>
+          <tr><td>Azure Managed Redis</td><td>Redis Cache · producto «Azure Managed Redis»</td><td>Sí</td><td>Sí</td></tr>
+          <tr><td>Stream Analytics</td><td>Stream Analytics</td><td>Sí</td><td>Sí</td></tr>
+          <tr><td>Durable Task Scheduler</td><td>Durable Task Scheduler</td><td>Sí</td><td>Sí</td></tr>
+          <tr><td>Event Hubs Standard</td><td>Event Hubs · SKU Standard</td><td>Sí</td><td>Sí</td></tr>
+          <tr><td>SignalR Service Premium</td><td>SignalR · SKU Premium</td><td>Sí</td><td>Sí</td></tr>
+          <tr><td>Cosmos DB</td><td>Azure Cosmos DB</td><td>Sí</td><td>Sí</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout">
+      <strong>Alcance de la evidencia.</strong> Confirma la oferta comercial en ambas regiones, no la cuota ni el acceso en la suscripción de CCS.
+      Siguen pendientes <code>[Validar]</code>: que las dos regiones se puedan emparejar para Geo-Replication de Service Bus Premium, el registro del proveedor
+      <code>Microsoft.DurableTask</code> (<code>az provider show --namespace Microsoft.DurableTask</code>) y las cuotas en la suscripción de CCS.
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div>© Pragma · Evaluación de arquitectura de soluciones — Proyecto CCS</div>
+  <div><a href="calidad.html">Siguiente: Atributos de calidad →</a></div>
+</footer>
+
+<script src="vendor/mermaid.min.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

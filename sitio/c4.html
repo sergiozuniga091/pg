@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>C4 — Contexto y contenedores · CCS Arquitectura</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<header class="site-header">
+  <a class="brand" href="index.html"><span class="dot"></span> Pragma · Arquitectura CCS</a>
+  <button class="nav-toggle" aria-label="Abrir menú">&#9776;</button>
+  <nav class="main-nav">
+    <a href="index.html">Inicio</a>
+    <div class="nav-group">
+      <button class="nav-group-label" type="button">Negocio <span class="caret">▾</span></button>
+      <div class="nav-dropdown">
+        <a href="brief.html">Brief</a>
+        <a href="requisitos.html">Requisitos</a>
+        <a href="vision.html">Visión</a>
+        <a href="metodologia.html">Metodología</a>
+      </div>
+    </div>
+    <div class="nav-group">
+      <button class="nav-group-label active" type="button">Arquitectura <span class="caret">▾</span></button>
+      <div class="nav-dropdown">
+        <a href="c4.html" class="active">C4</a>
+        <a href="secuencia.html">Secuencia</a>
+        <a href="despliegue.html">Despliegue</a>
+        <a href="calidad.html">Calidad</a>
+        <a href="sizing.html">Sizing</a>
+      </div>
+    </div>
+    <div class="nav-group">
+      <button class="nav-group-label" type="button">Decisiones <span class="caret">▾</span></button>
+      <div class="nav-dropdown">
+        <a href="adrs.html">ADRs</a>
+        <a href="arc42.html">arc42</a>
+        <a href="trazabilidad.html">Trazabilidad</a>
+      </div>
+    </div>
+    <div class="nav-group">
+      <button class="nav-group-label" type="button">Entrega <span class="caret">▾</span></button>
+      <div class="nav-dropdown">
+        <a href="roadmap.html">Roadmap</a>
+        <a href="guion.html">Guion</a>
+        <a href="presentacion.html">Presentación</a>
+      </div>
+    </div>
+    <div class="nav-group">
+      <button class="nav-group-label" type="button">Más <span class="caret">▾</span></button>
+      <div class="nav-dropdown">
+        <a href="conceptos-clave.html">Conceptos clave</a>
+        <a href="estado.html">Estado</a>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<div class="page-banner">
+  <div class="section-inner">
+    <div class="crumb"><a href="index.html">Inicio</a> / C4 — Contexto y contenedores</div>
+    <h1>Arquitectura C4 — Contexto y contenedores</h1>
+    <p>
+      <span class="badge badge-revision">En revisión · checkpoint</span>
+      Vistas de sistema y de contenedores de la Plataforma CCS, con foco en el carril de emergencia.
+    </p>
+  </div>
+</div>
+
+<section class="section bg-white">
+  <div class="section-inner">
+    <h3 class="subsection-title">C4 Nivel 1 — Contexto del sistema</h3>
+    <p class="section-lead">
+      El gateway telemático del camión (TCU) se trata como una <strong>frontera</strong> —análoga a
+      un puerto de arquitectura hexagonal— entre el vehículo y la plataforma en la nube.
+    </p>
+    <figure class="diagram-card">
+      <div class="diagram-toolbar">
+        <button data-zoom="in">+</button><button data-zoom="out">−</button><button data-zoom="reset">⟲</button><button data-action="fullscreen" title="Pantalla completa">⛶</button>
+        <span class="hint">Rueda del mouse = zoom · arrastrar = mover</span>
+      </div>
+      <div class="diagram-viewport"><div class="diagram-pan"><div class="mermaid">
+flowchart LR
+    subgraph ACTORS["Personas"]
+        direction TB
+        CON(["Conductor&lt;br/&gt;&lt;i&gt;Presiona el botón de pánico&lt;/i&gt;"])
+        PRO(["Prospecto&lt;br/&gt;&lt;i&gt;Contrata el servicio online&lt;/i&gt;"])
+        CLI(["Usuario del cliente&lt;br/&gt;&lt;i&gt;Admin · Visualización · Compra y aprobación&lt;/i&gt;"])
+        OPE(["Operador de la central&lt;br/&gt;&lt;i&gt;Supervisa y coordina incidentes&lt;/i&gt;"])
+        MGR(["Manager CCS&lt;br/&gt;&lt;i&gt;Aprueba contratos de más de 50 vehículos&lt;/i&gt;"])
+        TEC(["Técnico instalador&lt;br/&gt;&lt;i&gt;Instala y activa dispositivos&lt;/i&gt;"])
+    end
+
+    TCU["Gateway telemático del camión&lt;br/&gt;&lt;i&gt;Sensores · GPS · 2 cámaras · botón de pánico&lt;/i&gt;"]
+
+    CCS[["&lt;b&gt;Plataforma CCS&lt;/b&gt;&lt;br/&gt;Central de monitoreo y emergencias ·&lt;br/&gt;Ventas digitales · Plan Plus"]]
+
+    subgraph EMERG_EXT["Emergencia"]
+        direction TB
+        AUT["Autoridades&lt;br/&gt;&lt;i&gt;Policía · Tránsito&lt;/i&gt;"]
+        SOC["Organismos de socorro&lt;br/&gt;&lt;i&gt;Ambulancias · Bomberos&lt;/i&gt;"]
+        OWN["Propietario / contactos&lt;br/&gt;&lt;i&gt;Reciben notificaciones&lt;/i&gt;"]
+    end
+
+    subgraph ORIG_EXT["Originación y firma"]
+        direction TB
+        KYC["Proveedor KYC / biometría"]
+        RSK["Centrales de riesgo&lt;br/&gt;e ingresos"]
+        FIR["Proveedor de&lt;br/&gt;firma electrónica"]
+    end
+
+    subgraph FIN_EXT["Pagos y facturación"]
+        direction TB
+        PAY["Pasarela de pagos&lt;br/&gt;PSE · tarjetas"]
+        DIAN["Proveedor tecnológico de&lt;br/&gt;facturación electrónica → DIAN"]
+        ERP["ERP / contabilidad CCS"]
+    end
+
+    subgraph COMMS_EXT["Comunicaciones y mapas"]
+        direction TB
+        COM["Proveedores de comunicaciones&lt;br/&gt;SMS · voz · email · push"]
+        TEL["Operadores de red&lt;br/&gt;celular / satelital"]
+        MAP["Servicio de mapas&lt;br/&gt;y geocodificación"]
+    end
+
+    CON -->|Pánico| TCU
+    TCU -->|Telemetría, eventos, clips de video&lt;br/&gt;vía red celular| TEL
+    TEL --> CCS
+    CCS -->|Comandos, configuración,&lt;br/&gt;solicitud de video| TCU
+
+    PRO -->|Solicita, firma y paga&lt;br/&gt;app / portal| CCS
+    CLI -->|Consulta estadísticas, configura alertas,&lt;br/&gt;usuarios, paga facturas| CCS
+    OPE -->|Gestiona incidentes| CCS
+    MGR -->|Aprueba y firma contratos| CCS
+    TEC -->|Activa dispositivos| CCS
+
+    CCS -->|Alerta de emergencia&lt;br/&gt;API o voz/SMS| AUT
+    CCS -->|Solicitud de asistencia| SOC
+    CCS -->|Notificaciones según preferencias| OWN
+
+    CCS -->|Verifica identidad| KYC
+    CCS -->|Consulta score e ingresos| RSK
+    CCS -->|Firma de contratos| FIR
+
+    CCS -->|Cobros y recaudo| PAY
+    CCS -->|Emite facturas| DIAN
+    CCS -->|Asientos, cartera| ERP
+
+    CCS -->|Envía mensajes| COM
+    CCS -->|Mapas, rutas, geocercas| MAP
+
+    classDef person fill:#08427b,color:#fff,stroke:#052e56
+    classDef system fill:#c0392b,color:#fff,stroke:#7b241c,stroke-width:3px
+    classDef device fill:#7d3c98,color:#fff,stroke:#4a235a
+    classDef ext fill:#7f8c8d,color:#fff,stroke:#4d5656
+    class CON,PRO,CLI,OPE,MGR,TEC person
+    class CCS system
+    class TCU device
+    class AUT,SOC,OWN,KYC,RSK,FIR,PAY,DIAN,COM,TEL,MAP,ERP ext
+    style ACTORS fill:#eef3fb,stroke:#c7d6ea,stroke-width:1px
+    style EMERG_EXT fill:#fdecea,stroke:#f1b0a8,stroke-width:1px
+    style ORIG_EXT fill:#f4ecf7,stroke:#d7bde2,stroke-width:1px
+    style FIN_EXT fill:#eafaf1,stroke:#aed6c4,stroke-width:1px
+    style COMMS_EXT fill:#f2f3f4,stroke:#d5d8dc,stroke-width:1px
+      </div></div></div>
+    </figure>
+    <div class="callout">
+      El TCU se modela como frontera de confianza: todo lo que entra se valida (X.509 + payload),
+      y el store-and-forward en el dispositivo tolera cortes de conectividad sin perder eventos.
+      Existe un canal de respaldo por SMS para el botón de pánico si la red de datos falla, vía un
+      agregador SMS con cobertura en Colombia (Azure Communication Services no ofrece SMS en el país).
+    </div>
+
+    <h3 class="subsection-title">C4 Nivel 2 — Contenedores: vista general</h3>
+    <p class="section-lead">
+      Ingesta de telemetría, carril prioritario de emergencias, streaming analítico, orquestación
+      de playbooks y los dominios de negocio (ventas, Plan Plus, finanzas). El camino crítico de
+      emergencia se resalta en rojo.
+    </p>
+    <figure class="diagram-card">
+      <div class="diagram-toolbar">
+        <button data-zoom="in">+</button><button data-zoom="out">−</button><button data-zoom="reset">⟲</button><button data-action="fullscreen" title="Pantalla completa">⛶</button>
+        <span class="hint">Rueda del mouse = zoom · arrastrar = mover</span>
+      </div>
+      <div class="diagram-viewport"><div class="diagram-pan"><div class="mermaid">
+flowchart LR
+    subgraph EDGE["Borde · camión"]
+        direction TB
+        SENS["Sensores · GPS · cámaras"]
+        TCU2["Gateway telemático&lt;br/&gt;store-and-forward"]
+        SENS --> TCU2
+    end
+
+    subgraph CH["Canales cliente"]
+        direction TB
+        APPC["App móvil Conductor"]
+        APPCLI["App / portal Cliente"]
+        PORTV["Portal Ventas"]
+        OPSC["Consola Operador"]
+    end
+
+    subgraph ENT["Entrada"]
+        direction TB
+        FD["Front Door + WAF"]
+        APIM["API Management"]
+        FD --> APIM
+    end
+
+    subgraph ING["Ingesta de dispositivos"]
+        direction TB
+        DPS["Device Provisioning Service"]
+        IOT["IoT Hub&lt;br/&gt;telemetría"]
+        EAPI["Emergency Intake API&lt;br/&gt;mTLS · Container Apps"]
+        DPS --> IOT
+    end
+
+    subgraph HOT["Carril caliente"]
+        direction TB
+        SBP["Service Bus Premium&lt;br/&gt;cola prioritaria"]
+    end
+
+    subgraph STR["Streaming y datos"]
+        direction TB
+        EH["Event Hubs"]
+        ASA["Stream Analytics&lt;br/&gt;reglas y geocercas"]
+        FST["Consumidor de estado&lt;br/&gt;Container Apps"]
+        REDIS["Redis&lt;br/&gt;estado de flota"]
+        ADX["Azure Data Explorer&lt;br/&gt;telemetría tibia"]
+        ADLS["Data Lake&lt;br/&gt;telemetría fría"]
+        PLUSDB["Azure SQL&lt;br/&gt;agregados Plan Plus"]
+        EH --> ASA
+        EH --> FST
+        FST --> REDIS
+        EH --> ADX
+        EH -->|"Capture"| ADLS
+        ADX -->|"vistas materializadas"| PLUSDB
+    end
+
+    subgraph EMG["Central de emergencias"]
+        direction TB
+        INC["Incident Service"]
+        ORQ["Playbook Orchestrator&lt;br/&gt;Durable · Container Apps"]
+        RSP["Response Adapters"]
+        EVID["Evidence Service"]
+        SIGR["SignalR&lt;br/&gt;notificación en vivo"]
+        INC --> ORQ --> RSP
+        ORQ --> EVID
+        INC --> SIGR
+    end
+
+    subgraph BIZ["Servicios de negocio"]
+        direction TB
+        SALES["Sales / Origination"]
+        KYCS["KYC Adapter"]
+        RISK["Risk Adapter"]
+        SIGN["Signature Adapter"]
+        PAYS["Payment Adapter"]
+        BILL["Billing Service"]
+        ANALYTICS["Analytics Service&lt;br/&gt;Plan Plus"]
+    end
+
+    SMSA["Agregador SMS&lt;br/&gt;[Validar proveedor]"]
+    TOPIC["Service Bus Topic&lt;br/&gt;eventos de dominio"]
+    EXT["Proveedores externos&lt;br/&gt;KYC · riesgo · firma · pago · DIAN"]
+    ENTRA["Entra External ID"]
+
+    TCU2 -->|"MQTT TLS · X.509&lt;br/&gt;telemetría"| IOT
+    TCU2 ==>|"pánico: HTTPS mTLS&lt;br/&gt;canal primario"| EAPI
+    TCU2 -.->|"SMS si no hay ACK"| SMSA
+    SMSA -->|"webhook HMAC"| EAPI
+    APPC --> ENT
+    APPCLI --> ENT
+    PORTV --> ENT
+    OPSC --> ENT
+
+    ENT --> BIZ
+    ENT --> EMG
+    IOT -->|"ruta priority=critical&lt;br/&gt;canal secundario"| SBP
+    IOT --> EH
+    EAPI ==> SBP
+
+    SBP ==> EMG
+    ASA -->|"anomalías"| EMG
+    EMG --> TOPIC
+    BIZ --> TOPIC
+    TOPIC --> BIZ
+
+    BIZ --> EXT
+    ENT --> ENTRA
+
+    REDIS --> ANALYTICS
+    PLUSDB --> ANALYTICS
+
+    classDef critical stroke:#c0392b,stroke-width:3px
+    class SBP,EMG,INC,ORQ,RSP,EVID,EAPI,SMSA critical
+    linkStyle 9,10,14,15,16,23,25,26 stroke:#c0392b,stroke-width:3px
+      </div></div></div>
+    </figure>
+
+    <h3 class="subsection-title">Vista ampliada A — Ingesta y central de emergencias</h3>
+    <figure class="diagram-card">
+      <div class="diagram-toolbar">
+        <button data-zoom="in">+</button><button data-zoom="out">−</button><button data-zoom="reset">⟲</button><button data-action="fullscreen" title="Pantalla completa">⛶</button>
+        <span class="hint">Rueda del mouse = zoom · arrastrar = mover</span>
+      </div>
+      <div class="diagram-viewport"><div class="diagram-pan"><div class="mermaid">
+flowchart TB
+    subgraph EDGE["Borde"]
+        DET2["Detección local&lt;br/&gt;botón de pánico / anomalía"]
+        QUE["Cola local&lt;br/&gt;store-and-forward"]
+        DVR["Buffer DVR&lt;br/&gt;2 cámaras"]
+        DET2 --> QUE
+    end
+
+    subgraph INGEST["Ingesta"]
+        DPS2["DPS&lt;br/&gt;aprovisionamiento"]
+        IOT2["IoT Hub"]
+        EAPI2["Emergency Intake API&lt;br/&gt;mTLS · 2 réplicas · 2 regiones"]
+        SMSA2["Agregador SMS&lt;br/&gt;[Validar proveedor]"]
+    end
+
+    subgraph LANE["Carril prioritario"]
+        SBQ["Service Bus Premium&lt;br/&gt;cola de emergencia"]
+        DLQ["Dead-letter queue"]
+        SBQ -.->|"fallos de procesamiento"| DLQ
+    end
+
+    subgraph CORE["Núcleo de emergencia"]
+        DISP["Dispatcher&lt;br/&gt;siempre activo, ≥ 2 réplicas&lt;br/&gt;dedup por eventId"]
+        INC2["Incident Service"]
+        ORQ2["Playbook Orchestrator&lt;br/&gt;Durable · Container Apps + DTS"]
+        AUD["Audit Log&lt;br/&gt;inmutable"]
+        DISP --> INC2 --> ORQ2
+        ORQ2 --> AUD
+    end
+
+    subgraph ACT["Actividades en paralelo"]
+        direction TB
+        ACT1["Notificar autoridades"]
+        ACT2["Notificar socorro"]
+        ACT3["Notificar propietario"]
+        ACT4["Solicitar evidencias"]
+        ACT5["Asignar operador"]
+        ACT5 ~~~ ACT4 ~~~ ACT3 ~~~ ACT2 ~~~ ACT1
+    end
+
+    OUT["Salida: SignalR a consola&lt;br/&gt;+ APIs de autoridad/socorro&lt;br/&gt;+ SMS (agregador) / voz / email / push"]
+
+    QUE -->|"telemetría periódica"| IOT2
+    DET2 ==>|"① pánico HTTPS mTLS&lt;br/&gt;canal primario"| EAPI2
+    DET2 -->|"② MQTT priority=critical"| IOT2
+    DET2 -.->|"③ SMS si no hay ACK ≈ 5 s"| SMSA2
+    DVR -.->|"clip bajo demanda"| EVID2["Evidence Service"]
+
+    DPS2 --> IOT2
+    IOT2 -->|"ruta priority=critical"| SBQ
+    EAPI2 ==> SBQ
+    SMSA2 -->|"webhook HMAC"| EAPI2
+
+    SBQ --> DISP
+    ORQ2 ==> ACT1 & ACT2 & ACT3 & ACT4 & ACT5
+    ACT1 --> OUT
+    ACT2 --> OUT
+    ACT3 --> OUT
+    ACT4 --> EVID2
+    ACT5 --> OUT
+
+    classDef critical stroke:#c0392b,stroke-width:3px,color:#000
+    class SBQ,DISP,INC2,ORQ2,EAPI2 critical
+      </div></div></div>
+    </figure>
+    <div class="callout">
+      <strong>Decisiones clave:</strong> (1) el canal primario del pánico <strong>no pasa por IoT Hub</strong>:
+      va por HTTPS con mTLS directo a la Emergency Intake API, así que un pico o throttling de la telemetría
+      no lo retrasa; la ruta <code>priority=critical</code> de IoT Hub y el SMS por agregador son caminos
+      redundantes que convergen en la misma cola, y el dispatcher deduplica por <code>eventId</code>
+      (<a href="adrs.html#adr-003">ADR-003</a>); (2) el dispatcher corre siempre activo, sin
+      cold-start; (3) el playbook se ejecuta como datos versionados, permitiendo nuevos tipos de
+      emergencia sin desplegar código; (4) toda acción queda en un audit log inmutable;
+      (5) existe un dead-letter queue con reintento y alerta para fallos de procesamiento.
+    </div>
+
+    <h3 class="subsection-title">Vista ampliada B — Ventas digitales</h3>
+    <figure class="diagram-card">
+      <div class="diagram-toolbar">
+        <button data-zoom="in">+</button><button data-zoom="out">−</button><button data-zoom="reset">⟲</button><button data-action="fullscreen" title="Pantalla completa">⛶</button>
+        <span class="hint">Rueda del mouse = zoom · arrastrar = mover</span>
+      </div>
+      <div class="diagram-viewport"><div class="diagram-pan"><div class="mermaid">
+flowchart LR
+    PORT["Portal / app&lt;br/&gt;de ventas"] --> SALES2["Sales Service&lt;br/&gt;cotización y origination"]
+    SALES2 --> KYCX["KYC Adapter&lt;br/&gt;ACL"]
+    SALES2 --> RISKX["Risk Adapter&lt;br/&gt;ACL"]
+    KYCX --> KYCPROV["Proveedor KYC / biometría"]
+    RISKX --> RISKPROV["Centrales de riesgo"]
+
+    SALES2 --> RULES{"Reglas de negocio"}
+    RULES -->|"≤ 50 vehículos"| SIGNX["Signature Adapter&lt;br/&gt;ACL"]
+    RULES -->|"&gt; 50 vehículos"| WF["Flujo de aprobación&lt;br/&gt;[Durable · Container Apps]"]
+    WF --> MGRUI["Bandeja Manager CCS"]
+    MGRUI --> SIGNX
+
+    SIGNX --> SIGNPROV["Proveedor de firma electrónica"]
+    SIGNX --> PAYX["Payment Adapter&lt;br/&gt;ACL"]
+    PAYX --> PAYPROV["Pasarela de pagos"]
+
+    PAYX --> BILLX["Billing Service"]
+    SALES2 -. ContractSigned .-> TOPIC2["Service Bus Topic"]
+    TOPIC2 -. InstallationScheduled .-> DSPX["Device Provisioning"]
+
+    classDef acl fill:#7d3c98,color:#fff
+    class KYCX,RISKX,SIGNX,PAYX acl
+      </div></div></div>
+    </figure>
+
+    <h3 class="subsection-title">Vista ampliada C — Plan Plus</h3>
+    <figure class="diagram-card">
+      <div class="diagram-toolbar">
+        <button data-zoom="in">+</button><button data-zoom="out">−</button><button data-zoom="reset">⟲</button><button data-action="fullscreen" title="Pantalla completa">⛶</button>
+        <span class="hint">Rueda del mouse = zoom · arrastrar = mover</span>
+      </div>
+      <div class="diagram-viewport"><div class="diagram-pan"><div class="mermaid">
+flowchart LR
+    APP["App móvil / Portal responsive&lt;br/&gt;módulos: Dashboard · Alertas ·&lt;br/&gt;Finanzas · Usuarios"] --> GW2["API Management"]
+    GW2 --> ANA2["Analytics Service"]
+    GW2 --> ACC["Accounts Service&lt;br/&gt;usuarios y roles"]
+    GW2 --> ALERTCFG["Alert Config Service"]
+    GW2 --> BILL2["Billing Service"]
+
+    ANA2 --> SQL2["Azure SQL&lt;br/&gt;agregados por tenant"]
+    ADX2["Azure Data Explorer&lt;br/&gt;vistas materializadas"] -->|"export periódico"| SQL2
+    ANA2 -.->|"reportes avanzados"| PBI["Power BI Embedded&lt;br/&gt;opcional"]
+
+    ALERTCFG -. AlertRuleChanged .-> TOPIC3["Service Bus Topic"]
+    BILL2 <-->|"cobro y webhook"| PAYX2["Payment Adapter"]
+    BILL2 --> DIANX["Proveedor de facturación&lt;br/&gt;→ DIAN"]
+
+    classDef ext fill:#7f8c8d,color:#fff
+    class PBI,DIANX,PAYX2 ext
+      </div></div></div>
+    </figure>
+
+    <h3 class="subsection-title">Catálogo de contenedores (resumen)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Contenedor</th><th>Responsabilidad</th><th>Tecnología propuesta</th></tr></thead>
+        <tbody>
+          <tr><td>Gateway telemático (TCU)</td><td>Captura sensores/GPS/video, store-and-forward</td><td>Hardware embebido + MQTT/X.509</td></tr>
+          <tr><td>Device Provisioning Service</td><td>Aprovisionamiento e identidad de dispositivos</td><td>Azure IoT Hub DPS</td></tr>
+          <tr><td>IoT Hub</td><td>Ingesta de telemetría y comandos a dispositivos</td><td>Azure IoT Hub (S3, 2 unidades)</td></tr>
+          <tr><td>Emergency Intake API</td><td>Punto de entrada dedicado del pánico: HTTPS mTLS desde el TCU y webhook del agregador SMS</td><td>Azure Container Apps (<code>clientCertificateMode: require</code>, ≥ 2 réplicas, 2 regiones tras Traffic Manager)</td></tr>
+          <tr><td>Agregador SMS</td><td>Respaldo del pánico sin datos y SMS salientes del playbook</td><td>Proveedor con cobertura en Colombia <code>[Validar]</code></td></tr>
+          <tr><td>Service Bus Premium (carril caliente)</td><td>Cola prioritaria exclusiva para emergencias</td><td>Azure Service Bus Premium (Geo-Replication)</td></tr>
+          <tr><td>Event Hubs</td><td>Ingesta de streaming de telemetría regular</td><td>Azure Event Hubs Standard (32 particiones, auto-inflate)</td></tr>
+          <tr><td>Stream Analytics</td><td>Reglas declarativas, geocercas y detección de anomalías</td><td>Azure Stream Analytics (umbrales y geocercas como datos de referencia)</td></tr>
+          <tr><td>Consumidor de estado de flota</td><td>Escribe la última posición/estado en Redis (ASA no tiene salida a Redis)</td><td>Azure Container Apps</td></tr>
+          <tr><td>Redis</td><td>Estado "caliente" de flota (última posición, etc.)</td><td>Azure Managed Redis</td></tr>
+          <tr><td>Azure Data Explorer (ADX)</td><td>Telemetría "tibia" consultable para analítica</td><td>Azure Data Explorer</td></tr>
+          <tr><td>Data Lake</td><td>Telemetría "fría" de largo plazo</td><td>Azure Data Lake Storage (vía Event Hubs Capture)</td></tr>
+          <tr><td>Azure SQL (agregados Plan Plus)</td><td>Sirve los dashboards por tenant sin cargar ADX con 1.500 usuarios</td><td>Azure SQL Database</td></tr>
+          <tr><td>Incident Service</td><td>Gestión del ciclo de vida del incidente</td><td>Contenedor en Azure Container Apps</td></tr>
+          <tr><td>Playbook Orchestrator</td><td>Orquesta pasos del playbook según tipo de emergencia</td><td>Durable Functions / Durable Task SDK sobre Container Apps + Durable Task Scheduler</td></tr>
+          <tr><td>Response Adapters</td><td>Integración con autoridades / socorro (anti-corruption layer)</td><td>Azure Container Apps</td></tr>
+          <tr><td>Evidence Service</td><td>Gestión de clips de video y evidencias</td><td>Container Apps + Blob Storage</td></tr>
+          <tr><td>SignalR</td><td>Notificación en vivo a la consola del operador</td><td>Azure SignalR Service</td></tr>
+          <tr><td>Sales / Origination Service</td><td>Cotización y originación de contratos</td><td>Azure Container Apps</td></tr>
+          <tr><td>KYC / Risk / Signature / Payment Adapters</td><td>Anti-corruption layer hacia proveedores externos</td><td>Azure Container Apps</td></tr>
+          <tr><td>Billing Service</td><td>Suscripciones, facturación y cartera</td><td>Azure Container Apps</td></tr>
+          <tr><td>Analytics Service</td><td>Analítica de flota para Plan Plus</td><td>Azure Container Apps + Azure SQL (Power BI Embedded opcional)</td></tr>
+          <tr><td>Accounts Service</td><td>Usuarios, roles y permisos por cliente</td><td>Azure Container Apps + Entra External ID</td></tr>
+          <tr><td>Service Bus Topic (eventos de dominio)</td><td>Integración asíncrona entre bounded contexts</td><td>Azure Service Bus Topics</td></tr>
+          <tr><td>API Management</td><td>Gateway de APIs, políticas y seguridad</td><td>Azure API Management</td></tr>
+          <tr><td>Front Door + WAF</td><td>Entrada global, enrutamiento y protección perimetral</td><td>Azure Front Door + WAF</td></tr>
+          <tr><td>Entra External ID</td><td>Identidad de usuarios de cliente (B2C)</td><td>Microsoft Entra External ID</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div>© Pragma · Evaluación de arquitectura de soluciones — Proyecto CCS</div>
+  <div><a href="calidad.html">Siguiente: Atributos de calidad →</a></div>
+</footer>
+
+<script src="vendor/mermaid.min.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

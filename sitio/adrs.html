@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ADRs · CCS Arquitectura</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<header class="site-header">
+  <a class="brand" href="index.html"><span class="dot"></span> Pragma · Arquitectura CCS</a>
+  <button class="nav-toggle" aria-label="Abrir menú">&#9776;</button>
+  <nav class="main-nav">
+    <a href="index.html">Inicio</a>
+    <div class="nav-group">
+      <button class="nav-group-label" type="button">Negocio <span class="caret">▾</span></button>
+      <div class="nav-dropdown">
+        <a href="brief.html">Brief</a>
+        <a href="requisitos.html">Requisitos</a>
+        <a href="vision.html">Visión</a>
+        <a href="metodologia.html">Metodología</a>
+      </div>
+    </div>
+    <div class="nav-group">
+      <button class="nav-group-label" type="button">Arquitectura <span class="caret">▾</span></button>
+      <div class="nav-dropdown">
+        <a href="c4.html">C4</a>
+        <a href="secuencia.html">Secuencia</a>
+        <a href="despliegue.html">Despliegue</a>
+        <a href="calidad.html">Calidad</a>
+        <a href="sizing.html">Sizing</a>
+      </div>
+    </div>
+    <div class="nav-group">
+      <button class="nav-group-label active" type="button">Decisiones <span class="caret">▾</span></button>
+      <div class="nav-dropdown">
+        <a href="adrs.html" class="active">ADRs</a>
+        <a href="arc42.html">arc42</a>
+        <a href="trazabilidad.html">Trazabilidad</a>
+      </div>
+    </div>
+    <div class="nav-group">
+      <button class="nav-group-label" type="button">Entrega <span class="caret">▾</span></button>
+      <div class="nav-dropdown">
+        <a href="roadmap.html">Roadmap</a>
+        <a href="guion.html">Guion</a>
+        <a href="presentacion.html">Presentación</a>
+      </div>
+    </div>
+    <div class="nav-group">
+      <button class="nav-group-label" type="button">Más <span class="caret">▾</span></button>
+      <div class="nav-dropdown">
+        <a href="conceptos-clave.html">Conceptos clave</a>
+        <a href="estado.html">Estado</a>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<div class="page-banner">
+  <div class="section-inner">
+    <div class="crumb"><a href="index.html">Inicio</a> / ADRs</div>
+    <h1>Registro de decisiones de arquitectura (ADR)</h1>
+    <p>
+      14 decisiones, todas en estado <span class="badge badge-propuesto">Propuesto</span> pendientes
+      de checkpoint con el cliente. Formato: Contexto → Opciones → Criterios → Decisión →
+      Consecuencias → Validación → Referencias.
+    </p>
+  </div>
+</div>
+
+<section class="section bg-white">
+  <div class="section-inner">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>ADR</th><th>Decisión</th><th>Recomendación preliminar</th></tr></thead>
+        <tbody>
+          <tr><td>001</td><td>Plataforma cloud</td><td>Microsoft Azure (decisión propia, S-14; el brief es agnóstico)</td></tr>
+          <tr><td>002</td><td>Ingreso de dispositivos</td><td>Azure IoT Hub (S3) + Device Provisioning Service</td></tr>
+          <tr><td>003</td><td>Carril prioritario de emergencia</td><td>Emergency Intake API (mTLS directo) + Service Bus Premium; IoT Hub y SMS como canales secundarios</td></tr>
+          <tr><td>004</td><td>Streaming de telemetría</td><td>Event Hubs + Stream Analytics / contenedores</td></tr>
+          <tr><td>005</td><td>Orquestación de playbooks</td><td>Durable (Functions / Task SDK) sobre Container Apps + Durable Task Scheduler</td></tr>
+          <tr><td>006</td><td>Hosting de microservicios</td><td>Azure Container Apps como único hosting (≥ 2 réplicas zonales en lo crítico)</td></tr>
+          <tr><td>007</td><td>Niveles de almacenamiento de telemetría</td><td>Redis (caliente) / ADX (tibio) / Data Lake (frío) + Azure SQL para servir el Plan Plus</td></tr>
+          <tr><td>008</td><td>Estrategia de video</td><td>Híbrida: edge + clips bajo demanda</td></tr>
+          <tr><td>009</td><td>Autenticación de clientes</td><td>Microsoft Entra External ID + RBAC por tenant</td></tr>
+          <tr><td>010</td><td>Aplicación cliente</td><td>Portal responsive/PWA como MVP; app multiplataforma como evolución</td></tr>
+          <tr><td>011</td><td>Facturación y pagos: comprar vs. construir</td><td>Comprar (proveedores externos)</td></tr>
+          <tr><td>012</td><td>Estrategia de recuperación ante desastres</td><td>Activo-pasivo warm (East US 2 + Central US), DR por componente</td></tr>
+          <tr><td>013</td><td>Entrega de analítica Plan Plus</td><td>Dashboards propios sobre Azure SQL (agregados) + Power BI Embedded opcional</td></tr>
+          <tr><td>014</td><td>Venta digital de punta a punta</td><td>KYC + riesgo + firma electrónica comprados; motor de reglas y aprobación del Manager construidos (Durable)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="subsection-title">Detalle de cada decisión</div>
+    <div class="adr-toolbar">
+      <button type="button" data-adr-action="expand">Expandir todo</button>
+      <button type="button" data-adr-action="collapse">Colapsar todo</button>
+    </div>
+
+    <div class="adr-list">
+
+      <details class="adr-item" id="adr-001">
+        <summary><span class="adr-num">ADR-001</span><span class="adr-title">Plataforma cloud sobre la que se construye CCS</span><span class="adr-rec">Azure</span></summary>
+        <div class="adr-body">
+          <h4>Contexto</h4>
+          <p>El enunciado deja la tecnología a libre elección, pero CCS necesita una plataforma que soporte desde el día uno ingesta IoT a escala (R-03), un carril de emergencias de baja latencia (R-01), video (R-05), un flujo de ventas digital con integraciones externas (R-06 a R-08) y un Plan Plus con analítica y multi-tenencia (R-09 a R-12). La elección de nube condiciona todos los ADRs siguientes (002 a 013).</p>
+          <h4>Opciones consideradas</h4>
+          <ol>
+            <li><strong>Microsoft Azure.</strong> Servicios PaaS/serverless maduros para IoT, mensajería, orquestación, contenedores y analítica en tiempo real.</li>
+            <li><strong>AWS.</strong> Equivalentes funcionales (IoT Core, SQS/SNS, Kinesis, Step Functions, ECS/Fargate); catálogo igualmente maduro. IoT Core + SQS + Step Functions cubren el carril prioritario y la orquestación de forma equivalente.</li>
+            <li><strong>Agnóstico de nube</strong> (Kubernetes + Kafka). Máxima portabilidad, pero traslada a CCS la operación de clústeres y alta disponibilidad que un PaaS ya resuelve.</li>
+          </ol>
+          <h4>Criterios de decisión</h4>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Criterio</th><th>Azure</th><th>AWS</th><th>Agnóstico (K8s+Kafka)</th></tr></thead>
+            <tbody>
+              <tr><td>Capacidades del equipo actual (S-14)</td><td>●</td><td>○</td><td>○</td></tr>
+              <tr><td>Time-to-market (curva de aprendizaje del equipo, S-14)</td><td>●</td><td>◐</td><td>○</td></tr>
+              <tr><td>Operabilidad (PaaS vs. gestión propia)</td><td>●</td><td>●</td><td>○</td></tr>
+              <tr><td>Cobertura IoT + carril prioritario + orquestación nativa</td><td>●</td><td>●</td><td>◐</td></tr>
+              <tr><td>Portabilidad / evitar lock-in</td><td>○</td><td>○</td><td>●</td></tr>
+            </tbody>
+          </table></div>
+          <p>Las tres opciones cubren los requisitos; desempata la capacidad del equipo (S-14). La ventaja de Azure en time-to-market no es de la plataforma (Azure y AWS tienen servicios equivalentes y tiempos de implementación comparables) sino de que el equipo ya domina Azure; con un equipo formado en AWS, esa fila se igualaría. El brief <strong>no impone una nube</strong> (es agnóstico y pide resolver "con lo que más conoces", §4): C-01 es una <strong>decisión de este ADR</strong>, no un requisito del brief.</p>
+          <h4>Decisión</h4>
+          <p>Se construye sobre <strong>Microsoft Azure</strong>, con servicios PaaS/serverless como primera opción (principio P3) y contenedores gestionados donde el PaaS puro no alcance (ADR-006). No se adopta un stack agnóstico de nube: el costo de operar Kubernetes y Kafka propio no se justifica frente al beneficio de evitar lock-in, dado el tamaño del equipo y el plazo.</p>
+          <h4>Consecuencias</h4>
+          <p><strong>Positivas:</strong></p>
+          <ul><li>Un solo proveedor simplifica identidad, red y facturación (FinOps, P9).</li><li>Acceso directo a servicios gestionados para IoT y mensajería crítica.</li></ul>
+          <p><strong>Negativas / deuda aceptada:</strong></p>
+          <ul><li>Lock-in de proveedor: migrar implicaría rediseñar ingesta, mensajería e identidad.</li><li>Dependencia de SLA y roadmaps de Azure para IoT Hub y Event Hubs.</li></ul>
+          <p><strong>Riesgos:</strong> cambios de precio o descontinuación de un servicio clave; mitigado con capas anticorrupción (P4) y diseño orientado a eventos (P2).</p>
+          <p><strong>Ruta de evolución:</strong> si se necesita presencia multi-nube, el patrón orientado a eventos permite aislar ese caso sin migrar toda la plataforma.</p>
+          <h4>Validación</h4>
+          <p>Se valida de forma indirecta en cada ADR técnico (002–013): si alguno exige un servicio que Azure no ofrezca o no cumpla el SLA/QA exigido, este ADR se reabre.</p>
+          <h4>Referencias</h4>
+          <ul><li>Enunciado del assessment — <a class="ref" href="brief.html">Brief</a></li><li>Principios de arquitectura P3, P9, P10 — <a class="ref" href="vision.html#principios">Visión</a></li><li>Restricción <a class="ref" href="requisitos.html#C-01">C-01</a> y supuesto <a class="ref" href="requisitos.html#S-14">S-14</a> — <a class="ref" href="requisitos.html">Requisitos</a></li></ul>
+          <p class="adr-related"><strong>Relacionados:</strong> condiciona todos los ADRs 002–013.</p>
+        </div>
+      </details>
+
+      <details class="adr-item" id="adr-002">
+        <summary><span class="adr-num">ADR-002</span><span class="adr-title">Cómo ingresan los dispositivos a la nube</span><span class="adr-rec">IoT Hub S3 + DPS</span></summary>
+        <div class="adr-body">
+          <h4>Contexto</h4>
+          <p>20.000 camiones (S-01) envían telemetría cada 10 s en movimiento / 60 s detenidos (S-03): ≈2.000 msg/s promedio, pico de <strong>5.000 msg/s durante 5 min</strong> (R-03). Se diseña con holgura 2x: <strong>10.000 msg/s</strong>. Cada camión tiene un gateway telemático con conectividad celular intermitente (S-05, C-05). La ingesta debe dar identidad única por dispositivo (QA-06) y escalar sin rediseño si la flota se duplica (QA-08).</p>
+          <h4>Opciones consideradas</h4>
+          <ol>
+            <li><strong>Azure IoT Hub + Device Provisioning Service (DPS).</strong> Identidad X.509 por dispositivo, comandos nube→dispositivo, carga de archivos, enrutamiento por propiedad.</li>
+            <li><strong>Event Grid con broker MQTT.</strong> Pub/sub MQTT gestionado, bidireccional y con autenticación X.509, pero sin DPS, sin device twins ni carga de archivos: esas piezas habría que construirlas.</li>
+            <li><strong>Event Hubs directo (sin capa IoT).</strong> Máximo throughput, pero sin identidad por dispositivo ni comandos nube→dispositivo.</li>
+            <li><strong>IoT Hub con perfil MQTT v5 (preview).</strong> Hasta 1.000 msg/s por unidad, pero en preview y solo en S1 — no apto para producción.</li>
+          </ol>
+          <h4>Criterios de decisión</h4>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Criterio</th><th>IoT Hub+DPS (S3)</th><th>Event Grid MQTT</th><th>Event Hubs directo</th><th>MQTT v5 (preview)</th></tr></thead>
+            <tbody>
+              <tr><td>Identidad por dispositivo (QA-06)</td><td>● (DPS)</td><td>◐ (X.509, sin DPS)</td><td>○</td><td>●</td></tr>
+              <tr><td>Comandos nube→dispositivo</td><td>● (direct methods, twins)</td><td>◐ (pub/sub, sin twins)</td><td>○</td><td>◐</td></tr>
+              <tr><td>Throughput sostenido 10.000 msg/s (QA-02)</td><td>● (2×S3=12.000)</td><td>●</td><td>●</td><td>◐ (preview)</td></tr>
+              <tr><td>Madurez / soporte productivo</td><td>●</td><td>◐</td><td>●</td><td>○</td></tr>
+              <tr><td>Escalar al doble de flota (QA-08)</td><td>●</td><td>◐</td><td>●</td><td>◐</td></tr>
+            </tbody>
+          </table></div>
+          <h4>Decisión</h4>
+          <p><strong>Azure IoT Hub, tier S3, 2 unidades</strong> (12.000 envíos/s ≥ 10.000 de diseño), con <strong>DPS</strong> para identidad X.509 y enrutamiento por propiedad de mensaje           (<code>priority=critical</code> vs. telemetría normal). Con S2 harían falta ~84 unidades: posible, pero más costoso y pesado de operar que 2×S3. El perfil MQTT v5 queda descartado para producción por estar en preview.</p>
+                    <p><strong>Nota crítica:</strong> IoT Hub no garantiza latencia máxima y agregar unidades no la mejora; ante sobrecarga aplica traffic shaping, y una ruta de mensajes no saca el pánico del hub: entra por el mismo recurso que la telemetría. Por eso el <strong>canal primario del pánico no pasa por IoT Hub</strong>: va por HTTPS con mTLS directo a la Emergency Intake API, y la ruta <code>priority=critical</code> de IoT Hub queda como camino secundario (ver ADR-003).</p>
+          <h4>Consecuencias</h4>
+          <p><strong>Positivas:</strong></p>
+          <ul><li>DPS resuelve el aprovisionamiento seguro de 20.000+ dispositivos sin credenciales compartidas; la misma CA X.509 autentica al TCU ante la Emergency Intake API.</li><li>El enrutamiento por propiedad lleva <code>priority=critical</code> a Service Bus como camino redundante del pánico, sin mezclarlo con el procesamiento de telemetría.</li></ul>
+          <p><strong>Negativas / deuda aceptada:</strong></p>
+          <ul><li>Sin SLA de latencia garantizado por IoT Hub.</li><li>2 unidades S3 con costo fijo independiente del uso real en flota pequeña.</li></ul>
+          <p><strong>Riesgos:</strong> reconexión masiva tras caída regional puede superar 10.000 msg/s → jitter/backoff en firmware + límite de 6.000 conexiones nuevas/s por unidad S3.</p>
+          <p><strong>Ruta de evolución:</strong> reevaluar MQTT v5 cuando salga de preview con SLA productivo.</p>
+          <h4>Validación</h4>
+          <p>Prueba de carga con simulador de dispositivos inyectando 10.000 msg/s sostenidos 5 min, verificando 0 mensajes rechazados y que el traffic shaping no afecta la cola de emergencias.</p>
+          <h4>Referencias</h4>
+          <ul><li>Microsoft Learn — IoT Hub quotas and throttling</li><li>Sizing — <a class="ref" href="sizing.html#ingesta">Ingesta: IoT Hub</a></li><li>Diagrama C4 L2 de contenedores — <a class="ref" href="c4.html">C4</a></li></ul>
+          <p class="adr-related"><strong>Relacionados:</strong> ADR-003 (carril prioritario), ADR-004 (streaming).</p>
+        </div>
+      </details>
+
+      <details class="adr-item" id="adr-003">
+        <summary><span class="adr-num">ADR-003</span><span class="adr-title">Cómo garantizamos que una emergencia no compita con la telemetría</span><span class="adr-rec">Intake API dedicada + Service Bus Premium</span></summary>
+        <div class="adr-body">
+          <h4>Contexto</h4>
+          <p>El pánico y el accidente son de volumen bajo pero criticidad máxima (S-04): deben disparar el playbook en p99 ≤ 3 s (QA-01), incluso en pico de telemetría. IoT Hub aplica traffic shaping al saturarse, y <strong>una ruta de mensajes no aísla</strong>: el pánico enrutado sigue entrando por el mismo hub que la telemetría. Con conectividad celular intermitente (S-05), cero pánicos pueden perderse (QA-05). En Colombia, Azure Communication Services <strong>no ofrece SMS</strong> (solo números toll-free de voz entrante), así que el respaldo SMS requiere un agregador local.</p>
+          <h4>Opciones consideradas</h4>
+          <ol>
+            <li><strong>Misma ruta con prioridad lógica.</strong> Más simple, pero el pánico sigue compitiendo por los mismos recursos que la telemetría masiva.</li>
+            <li><strong>Solo ruta de IoT Hub (<code>priority=critical</code>) → Service Bus Premium.</strong> Aísla el procesamiento, pero no la entrada: el pánico sigue sujeto al throttling del hub.</li>
+            <li><strong>Ruta dedicada a un Event Hub propio.</strong> Más throughput de streaming, pero sin dead-lettering nativo ni semántica de entrega única por consumidor; tampoco evita el hub.</li>
+            <li><strong>Emergency Intake API dedicada (HTTPS + mTLS desde el TCU) → Service Bus Premium</strong>, con la ruta de IoT Hub como camino secundario y SMS por agregador como respaldo.</li>
+            <li><strong>Conexión dedicada del dispositivo</strong> (APN privado/satelital). Elimina contención de red pero es costosa por camión.</li>
+          </ol>
+          <h4>Criterios de decisión</h4>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Criterio</th><th>Misma ruta</th><th>Solo ruta IoT Hub → SB</th><th>Event Hub propio</th><th>Intake API + SB (3 canales)</th><th>Conexión dedicada</th></tr></thead>
+            <tbody>
+              <tr><td>Aislamiento real de la entrada (QA-01)</td><td>○</td><td>◐</td><td>◐</td><td>●</td><td>●</td></tr>
+              <tr><td>Semántica de cola (lock, reintentos, DLQ)</td><td>◐</td><td>●</td><td>○</td><td>●</td><td>—</td></tr>
+              <tr><td>Cero pánicos perdidos con fallback (QA-05)</td><td>○</td><td>◐</td><td>◐</td><td>● (datos + SMS)</td><td>●</td></tr>
+              <tr><td>Costo adicional</td><td>● bajo</td><td>◐</td><td>◐</td><td>◐</td><td>○ alto</td></tr>
+              <tr><td>Complejidad operativa</td><td>● baja</td><td>◐</td><td>◐</td><td>◐ (dedup)</td><td>○</td></tr>
+            </tbody>
+          </table></div>
+          <h4>Decisión</h4>
+          <p><strong>Emergency Intake API dedicada + Azure Service Bus Premium</strong>, con tres canales que convergen en la misma cola:</p>
+          <ol>
+            <li><strong>Primario — HTTPS con mTLS directo desde el TCU</strong> a la Intake API (Container Apps con <code>clientCertificateMode: require</code>; certificado X.509 de la misma CA de DPS). No pasa por IoT Hub.</li>
+            <li><strong>Secundario — ruta de IoT Hub <code>priority=critical</code></strong> hacia la cola (las colas destino de rutas de IoT Hub no admiten sessions ni duplicate detection: la deduplicación la hace el despachador).</li>
+            <li><strong>Respaldo — SMS</strong> vía agregador con cobertura en Colombia <code>[Validar proveedor]</code>, que llama por webhook a la Intake API (firma HMAC + lista blanca de números de SIM).</li>
+          </ol>
+          <p>El TCU persiste el evento hasta recibir el ACK de la Intake API; si no llega en ≈ 5 s, envía por SMS. Un <strong>despachador siempre activo</strong> (mínimo 2 réplicas en zonas distintas) consume la cola de forma idempotente (dedup por <code>eventId</code>). El reloj de QA-01 arranca cuando la Intake API acepta el evento (o el <code>enqueuedTime</code> de la ruta). Se elige Premium por recursos dedicados, zonas de disponibilidad y Geo-Replication (ADR-012); el tamaño de mensaje se mantiene ≤ 1 MB porque los mensajes grandes no son compatibles con Geo-Replication.</p>
+          <h4>Consecuencias</h4>
+          <p><strong>Positivas:</strong></p>
+          <ul><li>El canal primario no comparte recurso de entrada con la telemetría: un pico o throttling de IoT Hub no retrasa el pánico.</li><li>Tres canales independientes + persistencia en el TCU + idempotencia cumplen QA-05 sin duplicar incidentes.</li></ul>
+          <p><strong>Negativas / deuda aceptada:</strong></p>
+          <ul><li>Tres vías de ingreso exigen deduplicación y pruebas de cada una.</li><li>Una segunda superficie expuesta a internet (Intake API) que hay que proteger (mTLS, WAF, rate limit por dispositivo).</li><li>Costo fijo de Service Bus Premium independiente del bajo volumen de emergencias.</li></ul>
+          <p><strong>Riesgos:</strong> el despachador cae justo cuando llega un pánico → mínimo 2 réplicas + DLQ con alarma inmediata. Sin cobertura celular de datos ni de SMS no hay entrega posible: el TCU reintenta y el evento llega al recuperar señal, marcado como tardío. Canal satelital como evolución <code>[Validar]</code>.</p>
+          <h4>Validación</h4>
+          <p>Carga combinada: 10.000 msg/s de telemetría + pánicos aleatorios simultáneos, midiendo p99 del pánico por el canal primario (≤ 3 s). Cortar datos en el TCU y medir la entrega por SMS. Enviar el mismo pánico por los tres canales y verificar un único incidente.</p>
+          <h4>Referencias</h4>
+          <ul><li>Microsoft Learn — Service Bus Premium messaging tier / Geo-Replication</li><li>Microsoft Learn — IoT Hub message routing (Service Bus endpoints)</li><li>Microsoft Learn — Container Apps: client certificate authentication</li><li>Microsoft Learn — ACS: country/region availability of telephone numbers and SMS</li><li>Atributos de calidad <a class="ref" href="calidad.html#QA-01">QA-01</a>, <a class="ref" href="calidad.html#QA-05">QA-05</a></li></ul>
+          <p class="adr-related"><strong>Relacionados:</strong> ADR-002 (ingesta), ADR-004 (streaming), ADR-012 (DR — Geo-Replication).</p>
+        </div>
+      </details>
+
+      <details class="adr-item" id="adr-004">
+        <summary><span class="adr-num">ADR-004</span><span class="adr-title">Con qué procesamos el streaming de telemetría</span><span class="adr-rec">Stream Analytics + contenedores</span></summary>
+        <div class="adr-body">
+          <h4>Contexto</h4>
+          <p>La telemetría enrutada por IoT Hub debe enriquecerse, evaluarse contra reglas (geocercas, umbrales, detenciones no planeadas) y detectar anomalías en ≤ 15 s (QA-04), sin perder mensajes en pico (QA-02). El jefe de la central debe poder definir un nuevo tipo de emergencia sin desplegar código, en ≤ 1 día (QA-11).</p>
+          <h4>Opciones consideradas</h4>
+          <ol>
+            <li><strong>Azure Stream Analytics.</strong> Motor declarativo (SQL-like) sobre streaming, con geocercas y ventanas de tiempo.</li>
+            <li><strong>Functions / contenedores sobre Event Hubs.</strong> Código propio, más flexible pero exige escribir y operar el escalado.</li>
+            <li><strong>Microsoft Fabric Real-Time Intelligence (RTI).</strong> Plataforma unificada de analítica en tiempo real; pieza adicional a introducir de forma incremental.</li>
+          </ol>
+          <h4>Criterios de decisión</h4>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Criterio</th><th>Stream Analytics</th><th>Functions/contenedores</th><th>Fabric RTI</th></tr></thead>
+            <tbody>
+              <tr><td>Reglas declarativas simples</td><td>●</td><td>◐</td><td>●</td></tr>
+              <tr><td>Lógica de negocio compleja</td><td>○</td><td>●</td><td>◐</td></tr>
+              <tr><td>Nuevo tipo de anomalía sin código (QA-11)</td><td>●</td><td>○</td><td>●</td></tr>
+              <tr><td>Escalabilidad horizontal (QA-02, QA-08)</td><td>●</td><td>●</td><td>●</td></tr>
+              <tr><td>Madurez / curva de adopción del equipo</td><td>●</td><td>●</td><td>◐</td></tr>
+            </tbody>
+          </table></div>
+          <h4>Decisión</h4>
+          <p><strong>Stream Analytics</strong> para reglas declarativas de primer nivel (geocercas, umbrales, detención no planeada), combinado con <strong>contenedores</strong> (Container Apps, ADR-006) para enriquecimiento, correlación compleja y para escribir el estado "último conocido" en Redis (Stream Analytics <strong>no tiene salida a Redis</strong>). <strong>Fabric RTI</strong> queda como ruta de evolución para la analítica avanzada del Plan Plus (ADR-013). Todos los consumidores leen de <strong>Event Hubs Standard, 32 particiones</strong> por <code>vehicleId</code>, con auto-inflate de 10 a 20 TU (10.000 msg/s × ~1 KB ≈ 10 MB/s ≈ 10 TU).</p>
+          <p><strong>Cómo se cumple QA-11 sin desplegar:</strong> los umbrales y las geocercas son <strong>datos de referencia</strong> de Stream Analytics (se actualizan sin tocar el job), y el nuevo tipo de emergencia se define en el catálogo de playbooks (ADR-005). Cambiar la <em>lógica</em> de la consulta sí exige detener y reiniciar el job (desde "when last stopped", sin perder eventos): es un cambio controlado, no un despliegue de código. Eventos tardíos por cortes de señal: <code>TIMESTAMP BY</code> la hora del evento con tolerancia ≈ 5 min; lo que llegue después va a ADX como histórico, no dispara alertas.</p>
+          <h4>Consecuencias</h4>
+          <p><strong>Positivas:</strong> umbrales, geocercas y playbooks (QA-11) se cambian como datos, sin ciclo de despliegue; separar reglas simples de lógica compleja evita sobrecargar un único motor.</p>
+          <p><strong>Negativas:</strong> dos tecnologías de streaming conviven, exigiendo observabilidad coherente (P9); reglas muy complejas eventualmente migran a contenedores, duplicando lógica temporalmente; un cambio de lógica de la consulta implica un reinicio breve del job.</p>
+          <p><strong>Riesgo:</strong> ambigüedad sobre qué regla va en cada motor → criterio explícito por alcance (vehículo/ventana vs. estado compartido entre vehículos).</p>
+          <h4>Validación</h4>
+          <p>Inyectar eventos sintéticos de temperatura y detención fuera de geocerca, midiendo tiempo de detección (≤ 15 s). Agregar un nuevo tipo de anomalía y medir tiempo a producción (≤ 1 día).</p>
+          <h4>Referencias</h4>
+          <ul><li>Microsoft Learn — Stream Analytics outputs / reference data</li><li>Microsoft Learn — Event Hubs scalability (throughput units, auto-inflate)</li><li>Atributos de calidad <a class="ref" href="calidad.html#QA-02">QA-02</a>, <a class="ref" href="calidad.html#QA-04">QA-04</a>, <a class="ref" href="calidad.html#QA-11">QA-11</a></li></ul>
+          <p class="adr-related"><strong>Relacionados:</strong> ADR-002, ADR-003, ADR-007, ADR-013.</p>
+        </div>
+      </details>
+
+      <details class="adr-item" id="adr-005">
+        <summary><span class="adr-num">ADR-005</span><span class="adr-title">Cómo orquestamos los playbooks y los flujos de aprobación</span><span class="adr-rec">Durable sobre Container Apps + Durable Task Scheduler</span></summary>
+        <div class="adr-body">
+          <h4>Contexto</h4>
+          <p>Al abrirse un incidente deben ejecutarse en paralelo todas las acciones del playbook (notificar propietario, alertar autoridad, solicitar socorro, asignar operador, pedir evidencias) lo más rápido posible (R-01, QA-01). Algunas acciones esperan confirmación humana con timers y escalamiento. Autoridades y socorro no exponen una API estándar única (S-09). El mismo motor sirve para emergencias y para el flujo de aprobación de ventas.</p>
+          <h4>Opciones consideradas</h4>
+          <ol>
+            <li><strong>Durable (Durable Functions / Durable Task SDK).</strong> Orquestación en código, fan-out/fan-in nativo, timers duraderos, espera de eventos externos; corre en Container Apps con el backend gestionado Durable Task Scheduler.</li>
+            <li><strong>Logic Apps.</strong> Orquestación visual low-code; menos control fino sobre concurrencia y reintentos complejos.</li>
+            <li><strong>Motor BPMN (Camunda).</strong> Notación estándar, fuerte en aprobaciones humanas, pero pieza adicional fuera del stack serverless de Azure.</li>
+            <li><strong>Código propio.</strong> Control total, pero reinventa checkpointing, reintentos y replay.</li>
+          </ol>
+          <h4>Criterios de decisión</h4>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Criterio</th><th>Durable</th><th>Logic Apps</th><th>BPMN (Camunda)</th><th>Código propio</th></tr></thead>
+            <tbody>
+              <tr><td>Fan-out paralelo de baja latencia (QA-01)</td><td>●</td><td>◐</td><td>◐</td><td>●</td></tr>
+              <tr><td>Playbook como dato versionado (QA-11)</td><td>●</td><td>◐</td><td>●</td><td>◐</td></tr>
+              <tr><td>Canales mixtos API/voz/SMS (S-09)</td><td>●</td><td>●</td><td>◐</td><td>◐</td></tr>
+              <tr><td>Integración con el resto del stack Azure</td><td>●</td><td>●</td><td>○</td><td>◐</td></tr>
+              <tr><td>Esfuerzo de construcción</td><td>◐</td><td>●</td><td>◐</td><td>○</td></tr>
+            </tbody>
+          </table></div>
+          <h4>Decisión</h4>
+          <p><strong>Durable (Durable Functions o Durable Task SDK) hospedado en Azure Container Apps</strong> — el mismo hosting que el resto de microservicios (ADR-006), sin un plan Functions Premium aparte — con <strong>Durable Task Scheduler</strong> como backend de estado: entrega el trabajo por push (el backend Azure Storage hace polling de hasta 30 s, incompatible con QA-01). Mínimo 2 réplicas en zonas distintas, sin cold start. El orquestador es genérico e interpreta un <strong>catálogo de playbooks versionado</strong> (datos, no código), cumpliendo QA-11 sin despliegue. El mismo patrón se reutiliza para la aprobación de ventas (contratos &gt; 50 vehículos, R-07, <a href="#adr-014">ADR-014</a>).</p>
+          <h4>Consecuencias</h4>
+          <p><strong>Positivas:</strong> un solo motor para emergencias y ventas; un solo hosting que operar; fan-out nativo ejecuta notificaciones en paralelo; catálogo versionado habilita cambios sin despliegue.</p>
+          <p><strong>Negativas:</strong> curva de aprendizaje inicial de orquestaciones/actividades; las réplicas mínimas y el Durable Task Scheduler tienen costo fijo incluso sin tráfico.</p>
+          <p><strong>Riesgos:</strong> una actividad externa nunca responde → timers con escalamiento a operador humano. El DR nativo de Durable Task Scheduler está en preview → en la región secundaria se despliega un scheduler propio y los incidentes en vuelo se re-inician desde el estado persistido en el Incident Service (ADR-012) <code>[Validar]</code>.</p>
+          <h4>Validación</h4>
+          <p>100 orquestaciones concurrentes, midiendo tiempo hasta el inicio del fan-out (dentro del p99 ≤ 3 s de QA-01). Agregar un nuevo tipo de emergencia al catálogo sin despliegue de código.</p>
+          <h4>Referencias</h4>
+          <ul><li>Microsoft Learn — Durable Task Scheduler (overview, hosting en Container Apps)</li><li>Microsoft Learn — Durable Task Scheduler billing</li></ul>
+          <p class="adr-related"><strong>Relacionados:</strong> ADR-003 (consumidor del incidente), ADR-006 (hosting).</p>
+        </div>
+      </details>
+
+      <details class="adr-item" id="adr-006">
+        <summary><span class="adr-num">ADR-006</span><span class="adr-title">Dónde corren los microservicios</span><span class="adr-rec">Azure Container Apps</span></summary>
+        <div class="adr-body">
+          <h4>Contexto</h4>
+          <p>Más de una decena de contenedores de negocio con cargas muy distintas: algunos siempre activos y de baja latencia (despachador de emergencias), otros variables (API de ventas) y otros casi en reposo (job de facturación mensual). La plataforma debe escalar al doble de flota sin rediseño (QA-08) y sin disparar el costo operativo de gestionar clústeres.</p>
+          <h4>Opciones consideradas</h4>
+          <ol>
+            <li><strong>Azure Kubernetes Service (AKS).</strong> Control total, pero el equipo opera el plano de control, nodos y autoscaling.</li>
+            <li><strong>Azure Container Apps (ACA).</strong> Serverless sobre Kubernetes gestionado, autoescalado por KEDA, scale-to-zero, hasta 1.000 réplicas por revisión.</li>
+            <li><strong>Azure App Service.</strong> PaaS maduro para APIs web, menos natural para consumidores de cola/streaming con sidecars.</li>
+          </ol>
+          <h4>Criterios de decisión</h4>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Criterio</th><th>AKS</th><th>Container Apps</th><th>App Service</th></tr></thead>
+            <tbody>
+              <tr><td>Operabilidad (sin gestionar nodos)</td><td>○</td><td>●</td><td>●</td></tr>
+              <tr><td>Autoescalado dirigido por eventos</td><td>● (add-on KEDA)</td><td>● (KEDA integrado)</td><td>○</td></tr>
+              <tr><td>Mínimo de réplicas, sin cold start (QA-01)</td><td>●</td><td>●</td><td>●</td></tr>
+              <tr><td>Costo en cargas variables (scale-to-zero)</td><td>○</td><td>●</td><td>◐</td></tr>
+              <tr><td>Control fino de red/políticas</td><td>●</td><td>◐</td><td>○</td></tr>
+            </tbody>
+          </table></div>
+          <h4>Decisión</h4>
+          <p><strong>Azure Container Apps como único hosting de cómputo</strong> (microservicios, Emergency Intake API, despachador, orquestador Durable de ADR-005, adaptadores), con KEDA integrado. Todo lo crítico — Intake API, despachador y orquestador — con <code>min-replicas ≥ 2</code> en un entorno con <strong>redundancia de zona</strong> (una réplica no sobrevive a la caída de su zona). Para jobs de bajo tráfico (facturación mensual), <code>min-replicas: 0</code>. AKS (que también ofrece KEDA como add-on) queda como alternativa si la escala o el control de red lo exige; no se adopta en el diseño inicial.</p>
+          <h4>Consecuencias</h4>
+          <p><strong>Positivas:</strong> un solo modelo de despliegue, observabilidad y seguridad; autoescalado por profundidad de cola sin instalar KEDA; scale-to-zero alineado con FinOps (P9).</p>
+          <p><strong>Negativas:</strong> menor control de red/políticas que AKS; sin escalado vertical nativo por instancia.</p>
+          <p><strong>Riesgo:</strong> un contenedor crítico con menos de 2 réplicas por error de configuración → política de IaC que exige <code>min-replicas ≥ 2</code> y redundancia de zona en contenedores etiquetados como críticos.</p>
+          <h4>Validación</h4>
+          <p>Ráfaga en la cola de ventas midiendo tiempo hasta que ACA añade réplicas. Apagar una zona y confirmar que el despachador sigue consumiendo sin arranque en frío.</p>
+          <h4>Referencias</h4>
+          <ul><li>Microsoft Learn — Set scaling rules in Azure Container Apps</li><li>Principios de arquitectura P3, P10 — <a class="ref" href="vision.html#principios">Visión</a></li></ul>
+          <p class="adr-related"><strong>Relacionados:</strong> ADR-005, ADR-004.</p>
+        </div>
+      </details>
+
+      <details class="adr-item" id="adr-007">
+        <summary><span class="adr-num">ADR-007</span><span class="adr-title">Dónde almacenamos la telemetría</span><span class="adr-rec">Redis + ADX + ADLS por niveles (+ Azure SQL para Plus)</span></summary>
+        <div class="adr-body">
+          <h4>Contexto</h4>
+          <p>Cada camión tiene un estado "último conocido" consultado en tiempo real (~2.000 actualizaciones/s, picos 5.000). El Plan Plus necesita estadísticas diarias/mensuales/anuales (R-09) con p95 ≤ 3 s para ~1.500 usuarios concurrentes (QA-10). CCS exige retener 13 meses de telemetría detallada y 5 años en el data lake (S-13).</p>
+          <h4>Opciones consideradas</h4>
+          <ol>
+            <li><strong>Solo ADX/Eventhouse.</strong> Óptimo para series de tiempo, pero no pensado para lecturas puntuales de clave única a milisegundos.</li>
+            <li><strong>Solo Cosmos DB.</strong> Lecturas/escrituras puntuales de baja latencia; a 2.000 escrituras/s el costo estimado es ≈10.000–20.000 RU/s <code>[Validar]</code>.</li>
+            <li><strong>Solo Azure SQL/TimescaleDB.</strong> Conocido por el equipo, pero escalar a 10.000 escrituras/s exige sharding manual.</li>
+            <li><strong>Solo data lake (ADLS).</strong> Más barato, pero no cumple tiempo real ni agregados rápidos.</li>
+            <li><strong>Arquitectura por niveles</strong> (hot/warm/cold): Redis + ADX/Eventhouse + ADLS Gen2.</li>
+          </ol>
+          <h4>Criterios de decisión</h4>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Criterio</th><th>Solo ADX</th><th>Solo Cosmos DB</th><th>Solo SQL/Timescale</th><th>Solo data lake</th><th>Redis+ADX+ADLS</th></tr></thead>
+            <tbody>
+              <tr><td>Estado "último conocido" sub-ms</td><td>○</td><td>●</td><td>◐</td><td>○</td><td>●</td></tr>
+              <tr><td>Series de tiempo y agregados anuales</td><td>●</td><td>◐</td><td>◐</td><td>○</td><td>●</td></tr>
+              <tr><td>Costo a escrituras sostenidas altas</td><td>◐</td><td>○</td><td>○</td><td>●</td><td>●</td></tr>
+              <tr><td>Retención 5 años a bajo costo</td><td>◐</td><td>○</td><td>○</td><td>●</td><td>●</td></tr>
+              <tr><td>Complejidad operativa (una tecnología)</td><td>●</td><td>●</td><td>●</td><td>●</td><td>○</td></tr>
+            </tbody>
+          </table></div>
+          <h4>Decisión</h4>
+          <p>Arquitectura de <strong>tres niveles</strong>: <strong>Azure Managed Redis</strong> (hot: última posición/estado, escrita por un consumidor en Container Apps), <strong>Azure Data Explorer/Fabric Eventhouse</strong> (warm: 13 meses, con <em>hot cache</em> de 30-90 días y vistas materializadas diarias/mensuales/anuales) y <strong>ADLS Gen2</strong> (cold: 5 años, vía Event Hubs Capture). Los dashboards del Plan Plus <strong>no consultan ADX directamente</strong>: las vistas materializadas se exportan periódicamente a <strong>Azure SQL</strong> (agregados por tenant), que absorbe la concurrencia de ~1.500 usuarios (ADX limita las consultas concurrentes por clúster). La complejidad adicional se acepta porque ningún almacén único cubre los patrones de acceso sin comprometer costo o latencia.</p>
+          <h4>Consecuencias</h4>
+          <p><strong>Positivas:</strong> cada almacén se usa para lo que mejor resuelve; las vistas materializadas + Azure SQL desacoplan el dashboard de la telemetría cruda (QA-10).</p>
+          <p><strong>Negativas:</strong> cuatro tecnologías a operar y monitorear; Redis no es fuente de verdad, debe reconstruirse desde ADX/Event Hubs si se pierde el caché; los agregados en Azure SQL tienen el retraso del export (minutos).</p>
+          <p><strong>Riesgo:</strong> ingesta a ADX con batching por defecto (hasta 5 min) introduce lag → ajustar la política de batching o habilitar streaming ingestion donde se requiera. Cifras de RU/compresión y límite de concurrencia de ADX son estimadas (RS-04) → prueba de carga antes de comprometer reservas <code>[Validar]</code>.</p>
+          <h4>Validación</h4>
+          <p>2.000-5.000 escrituras/s contra Redis midiendo p99 de lectura del estado "último conocido". 1.500 usuarios concurrentes consultando estadísticas anuales desde Azure SQL midiendo p95 (≤ 3 s).</p>
+          <h4>Referencias</h4>
+          <ul><li>Microsoft Learn — Azure Data Explorer data ingestion overview / streaming ingestion</li><li>Sizing — <a class="ref" href="sizing.html#ingesta">Estado "último conocido" de la flota</a></li></ul>
+          <p class="adr-related"><strong>Relacionados:</strong> ADR-004, ADR-013.</p>
+        </div>
+      </details>
+
+      <details class="adr-item" id="adr-008">
+        <summary><span class="adr-num">ADR-008</span><span class="adr-title">Cómo tratamos el video de las cámaras</span><span class="adr-rec">Híbrido: edge + clip + live bajo demanda</span></summary>
+        <div class="adr-body">
+          <h4>Contexto</h4>
+          <p>Cada camión tiene 2 cámaras que deben gestionarse como evidencia ante incidentes (R-05), con acceso auditado por tratarse de datos personales (QA-07, Ley 1581/2012). El streaming continuo es inviable: ≈40 Gbps sostenidos hacia la nube, o ≈648 GB/mes por camión en datos celulares. El gateway cuenta con DVR de buffer circular local.</p>
+          <h4>Opciones consideradas</h4>
+          <ol>
+            <li><strong>Streaming continuo de ambas cámaras.</strong> Máxima cobertura, pero inviable por costo y ancho de banda.</li>
+            <li><strong>Solo grabación en el borde, sin subir nada salvo solicitud manual.</strong> Más barato pero retrasa la disponibilidad de evidencia.</li>
+            <li><strong>Híbrido:</strong> DVR + clip automático por evento (≈15 MB, 30 s antes/después, 2 cámaras) + video en vivo bajo demanda.</li>
+          </ol>
+          <h4>Criterios de decisión</h4>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Criterio</th><th>Streaming continuo</th><th>Solo DVR local</th><th>Híbrido</th></tr></thead>
+            <tbody>
+              <tr><td>Costo de datos celulares</td><td>○ (≈648 GB/mes/camión)</td><td>●</td><td>● (≈15 MB/evento)</td></tr>
+              <tr><td>Evidencia disponible rápido (R-05)</td><td>●</td><td>○</td><td>●</td></tr>
+              <tr><td>Video en vivo para coordinar en campo</td><td>●</td><td>○</td><td>● (bajo demanda)</td></tr>
+              <tr><td>Minimización de datos personales (C-02)</td><td>○</td><td>●</td><td>●</td></tr>
+              <tr><td>Viabilidad sobre red celular intermitente (S-05)</td><td>○</td><td>●</td><td>●</td></tr>
+            </tbody>
+          </table></div>
+          <h4>Decisión</h4>
+          <p><strong>Estrategia híbrida:</strong> DVR local continuo en bucle (retención de N días, p. ej. 7 <code>[Supuesto]</code>); al abrirse un incidente, el orquestador (ADR-005) solicita la subida automática de un <strong>clip corto</strong> a Blob Storage inmutable, con hash SHA-256 registrado en el audit log para la <strong>cadena de custodia</strong>; un operador puede solicitar <strong>video en vivo</strong> bajo demanda solo durante incidentes activos, transmitido por <strong>WebRTC con servidor TURN</strong> (las redes celulares usan CGNAT y no permiten conexiones entrantes al camión). El streaming continuo queda descartado por costo.</p>
+          <p><strong>Ley 1581/2012 (datos personales del conductor):</strong> autorización previa e informada del conductor y aviso visible en cabina; finalidad limitada a seguridad e incidentes; registro de la base de datos ante el RNBD de la SIC; y, como la nube está fuera de Colombia (S-12), cumplimiento de las reglas de transferencia internacional <code>[Validar con jurídico]</code>.</p>
+          <h4>Consecuencias</h4>
+          <p><strong>Positivas:</strong> reduce el tráfico celular de video en órdenes de magnitud; minimiza la recolección de datos personales a lo estrictamente necesario (C-02, P6); el hash permite demostrar que el clip no fue alterado.</p>
+          <p><strong>Negativas:</strong> si un incidente no se detecta a tiempo, el clip automático podría no dispararse y la evidencia queda solo en el DVR local (y se sobrescribe al cumplirse la retención). El video en vivo depende de la conectividad disponible en el momento (S-05) y exige operar TURN.</p>
+          <p><strong>Riesgo:</strong> acceso no auditado al video de cabina → URL SAS de corta duración (≤ 15 min) y bitácora de auditoría inmutable por cada acceso (QA-07).</p>
+          <h4>Validación</h4>
+          <p>Disparar un incidente sintético y medir el tiempo hasta que el clip de 2 cámaras está disponible. Confirmar que el 100 % de los accesos al video quedan auditados.</p>
+          <h4>Referencias</h4>
+          <ul><li>Sizing — <a class="ref" href="sizing.html#video">Video</a></li><li>Restricción <a class="ref" href="requisitos.html#C-02">C-02</a> y principio P6 — <a class="ref" href="vision.html#principios">Visión</a></li><li>Ley 1581 de 2012 y Decreto 1377 de 2013 (autorización, transferencia internacional, RNBD)</li><li>Nota: Azure Media Services se retiró el 30-jun-2024; el video en vivo no depende de él</li></ul>
+          <p class="adr-related"><strong>Relacionados:</strong> ADR-005, ADR-002.</p>
+        </div>
+      </details>
+
+      <details class="adr-item" id="adr-009">
+        <summary><span class="adr-num">ADR-009</span><span class="adr-title">Cómo autenticamos y autorizamos a los clientes</span><span class="adr-rec">Entra External ID + RBAC por tenant</span></summary>
+        <div class="adr-body">
+          <h4>Contexto</h4>
+          <p>~3.000 cuentas de cliente y ~15.000 usuarios de portal (S-07) deben autenticarse y operar con roles de negocio (Administrador, Visualización, Compra y aprobación — R-12) acotados por cuenta de cliente (tenant). Un usuario del cliente A nunca debe ver datos del cliente B (QA-14, 0 fugas).</p>
+          <h4>Opciones consideradas</h4>
+          <ol>
+            <li><strong>Microsoft Entra External ID.</strong> Solución CIAM de nueva generación, tenant externo separado, MFA, branding, federación.</li>
+            <li><strong>Azure AD B2C.</strong> Solución CIAM anterior; <strong>ya no está disponible para la compra por clientes nuevos desde el 1 de mayo de 2025</strong> — descartada.</li>
+            <li><strong>IdP propio (Keycloak u otro) autoalojado.</strong> Control total y sin licenciamiento por usuario, pero traslada a CCS la operación y alta disponibilidad de un componente crítico.</li>
+          </ol>
+          <h4>Criterios de decisión</h4>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Criterio</th><th>Entra External ID</th><th>Azure AD B2C</th><th>IdP propio</th></tr></thead>
+            <tbody>
+              <tr><td>Disponibilidad comercial vigente</td><td>●</td><td>○ (sin venta a clientes nuevos)</td><td>●</td></tr>
+              <tr><td>Integración nativa con Azure (RBAC, Managed Identity)</td><td>●</td><td>●</td><td>◐</td></tr>
+              <tr><td>Operación (parcheo, HA, escalado)</td><td>●</td><td>●</td><td>○</td></tr>
+              <tr><td>Autoservicio de registro + branding</td><td>●</td><td>●</td><td>◐</td></tr>
+              <tr><td>Bajo riesgo de obsolescencia</td><td>●</td><td>○ (sin venta a clientes nuevos)</td><td>◐ (depende del equipo)</td></tr>
+            </tbody>
+          </table></div>
+          <h4>Decisión</h4>
+          <p><strong>Microsoft Entra External ID</strong> para autenticación de clientes (registro, login, MFA) en un tenant externo, separado del tenant <strong>workforce</strong> de Entra ID donde se autentican los empleados de CCS (operadores, Manager). Las integraciones servicio a servicio (M2M) usan Managed Identity o client credentials, no MFA. La <strong>autorización de negocio</strong> (rol + tenant + grupo de vehículos) se aplica en el servicio de Cuentas, validando <code>tenantId</code> en cada llamada a las APIs del Plan Plus (QA-14), no solo en el login. Azure AD B2C se descarta porque no se vende a clientes nuevos desde el 1-may-2025.</p>
+          <h4>Consecuencias</h4>
+          <p><strong>Positivas:</strong> autenticación gestionada sin operar infraestructura propia; separar autenticación de autorización de negocio permite modelar tenant+rol+grupo sin forzarlo en el IdP.</p>
+          <p><strong>Negativas:</strong> dependencia del modelo de costos de Entra External ID (cobro por MAU; algunas funciones de seguridad avanzada son add-ons de pago, <code>[Validar]</code>).</p>
+          <p><strong>Riesgo:</strong> fuga de datos entre clientes por error en validación de <code>tenantId</code> → pruebas automatizadas de aislamiento en CI (QA-14).</p>
+          <h4>Validación</h4>
+          <p>Suite automatizada que intenta, con credenciales del cliente A, leer/modificar datos del cliente B en cada API Plus, verificando 0 fugas. Prueba de flujo de autoservicio de punta a punta.</p>
+          <h4>Referencias</h4>
+          <ul><li>Microsoft Learn — Introducción a Microsoft Entra External ID</li><li>Microsoft Learn — Microsoft Entra fundamentals (retiro de Azure AD B2C)</li></ul>
+          <p class="adr-related"><strong>Relacionados:</strong> ADR-013.</p>
+        </div>
+      </details>
+
+      <details class="adr-item" id="adr-010">
+        <summary><span class="adr-num">ADR-010</span><span class="adr-title">App nativa, multiplataforma o PWA</span><span class="adr-rec">Responsive/PWA (MVP) → app multiplataforma (evolución)</span></summary>
+        <div class="adr-body">
+          <h4>Contexto</h4>
+          <p>El canal de cliente debe cubrir venta digital (R-06 a R-08) y Plan Plus (R-09 a R-12) con un frente de desarrollo razonable, accesible desde "app móvil <strong>y/o</strong> portal responsive" (R-08): el brief no exige app nativa. Se necesitan notificaciones de alertas (R-10) y captura de documento + selfie para KYC en el onboarding (ADR-014).</p>
+          <h4>Opciones consideradas</h4>
+          <ol>
+            <li><strong>Apps nativas (Swift/Kotlin).</strong> Mejor rendimiento, pero duplica esfuerzo de desarrollo en dos bases de código.</li>
+            <li><strong>Multiplataforma (Flutter, React Native, .NET MAUI).</strong> Una base de código, push y biometría vía plugins maduros.</li>
+            <li><strong>Portal responsive / PWA.</strong> Una sola base web para venta y Plan Plus; el KYC funciona con la cámara del navegador mediante el SDK web del proveedor; Web Push en iOS solo si la PWA se instala en la pantalla de inicio (iOS 16.4+).</li>
+          </ol>
+          <h4>Criterios de decisión</h4>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Criterio</th><th>Nativa</th><th>Multiplataforma</th><th>Responsive / PWA</th></tr></thead>
+            <tbody>
+              <tr><td>Un solo canal cubre venta + Plan Plus (R-08)</td><td>◐</td><td>●</td><td>●</td></tr>
+              <tr><td>Notificaciones de alertas (R-10)</td><td>●</td><td>●</td><td>◐ (Web Push + email/SMS)</td></tr>
+              <tr><td>KYC con cámara (ADR-014)</td><td>●</td><td>●</td><td>● (SDK web del proveedor)</td></tr>
+              <tr><td>Esfuerzo de desarrollo y mantenimiento</td><td>○</td><td>◐</td><td>●</td></tr>
+              <tr><td>Time-to-market</td><td>○</td><td>◐</td><td>●</td></tr>
+            </tbody>
+          </table></div>
+          <h4>Decisión</h4>
+          <p><strong>MVP: portal web responsive / PWA en React</strong> para venta digital y Plan Plus (una base de código, sin tiendas de apps), con el backend de APIs en C# (ASP.NET Core), alineado con el stack del equipo (S-14). KYC con el SDK web del proveedor (documento + selfie con prueba de vida). Alertas por Web Push, email y SMS. <strong>Evolución: React Native</strong> para la app multiplataforma cuando el uso móvil o las alertas críticas lo justifiquen; reutiliza las mismas APIs y la mayor parte del conocimiento de componentes y estado ya construido en React, sin la curva de aprendizaje de Flutter (Dart) o .NET MAUI. La consola del operador (C4 L2) puede construirse en React o Angular según el equipo asignado a esa pieza; ambos consumen las mismas APIs REST/SignalR.</p>
+          <h4>Consecuencias</h4>
+          <p><strong>Positivas:</strong> una sola base de código para el lanzamiento acelera time-to-market (driver D2) y cumple R-08 tal como está escrito; fijar React/React Native en vez de dejarlo abierto reduce el riesgo de adopción de un framework nuevo para el equipo.</p>
+          <p><strong>Negativas:</strong> Web Push en iOS es menos confiable que el push nativo; por eso las alertas críticas del Plan Plus también salen por SMS/email.</p>
+          <p><strong>Riesgo:</strong> el SDK web del proveedor de KYC no alcanza el nivel de prueba de vida exigido → validar en la selección del proveedor (ADR-014) antes de descartar la app.</p>
+          <h4>Validación</h4>
+          <p>Completar el flujo de venta online desde el portal en móvil midiendo tiempo total (objetivo ≤ 15 min, QA-09). Validar KYC con cámara web y Web Push en un dispositivo iOS y uno Android representativos.</p>
+          <h4>Referencias</h4>
+          <ul><li>Requisito <a class="ref" href="requisitos.html#R-08">R-08</a></li><li>Atributo de calidad <a class="ref" href="calidad.html#QA-09">QA-09</a></li></ul>
+          <p class="adr-related"><strong>Relacionados:</strong> ADR-014, ADR-009.</p>
+        </div>
+      </details>
+
+      <details class="adr-item" id="adr-011">
+        <summary><span class="adr-num">ADR-011</span><span class="adr-title">¿Construimos o compramos facturación y pagos?</span><span class="adr-rec">Comprar DIAN y pasarela; construir suscripción</span></summary>
+        <div class="adr-body">
+          <h4>Contexto</h4>
+          <p>El Plan Plus necesita un ciclo de facturación mensual con pago recurrente y facturación electrónica validada por la DIAN (C-03). La venta digital (KYC, riesgo, firma) se decide aparte en <a href="#adr-014">ADR-014</a>. Ninguna de estas capacidades es el diferenciador de CCS (principio P4).</p>
+          <h4>Opciones consideradas</h4>
+          <ol>
+            <li><strong>Construir todo internamente.</strong> Máximo control, pero exige la habilitación propia como facturador electrónico ante la DIAN y certificación PCI-DSS, sin aportar diferenciación.</li>
+            <li><strong>Comprar</strong> facturación electrónica (proveedor tecnológico autorizado por la DIAN) y pasarela de pagos con tokenización de tarjeta y débito automático, <strong>construir</strong> el ciclo de suscripción (planes, upgrade/downgrade, prorrateo).</li>
+            <li><strong>SaaS integral de suscripciones.</strong> Menor esfuerzo, pero cede el control del modelo de planes — que sí es diferenciador.</li>
+          </ol>
+          <h4>Criterios de decisión</h4>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Criterio</th><th>Construir todo</th><th>Comprar DIAN+pagos, construir suscripción</th><th>SaaS integral</th></tr></thead>
+            <tbody>
+              <tr><td>Cumplimiento regulatorio DIAN (C-03)</td><td>○</td><td>●</td><td>●</td></tr>
+              <tr><td>Control sobre el modelo de planes</td><td>●</td><td>●</td><td>○</td></tr>
+              <tr><td>Time-to-market</td><td>○</td><td>●</td><td>◐</td></tr>
+              <tr><td>Riesgo de cumplimiento (PCI-DSS, tributario)</td><td>○</td><td>●</td><td>●</td></tr>
+              <tr><td>Alineación con principio P4</td><td>○</td><td>●</td><td>◐</td></tr>
+            </tbody>
+          </table></div>
+          <h4>Decisión</h4>
+          <p><strong>Comprar</strong> facturación electrónica y pasarela de pagos, integrados vía capas anticorrupción (adaptadores FAC↔DIAN, FAC↔PAY). El cobro recurrente usa <strong>tarjeta tokenizada o débito automático</strong>; <strong>PSE no sirve para cobro recurrente</strong> (cada pago lo inicia el cliente), así que queda solo para pagos puntuales. CCS sigue siendo el facturador habilitado ante la DIAN; el proveedor tecnológico emite y valida. <strong>Construir</strong> el ciclo de suscripción internamente por ser el diferenciador comercial (R-11). Se descarta un SaaS integral por ceder el control del modelo de planes.</p>
+          <h4>Consecuencias</h4>
+          <p><strong>Positivas:</strong> evita la carga regulatoria (PCI-DSS, operación de la facturación electrónica) que no es el negocio de CCS; el ciclo de suscripción queda modificable sin depender de terceros.</p>
+          <p><strong>Negativas:</strong> dependencia del SLA del proveedor DIAN y la pasarela de pagos; la capa anticorrupción debe mantenerse sincronizada con cambios de API de cada proveedor.</p>
+          <p><strong>Riesgo:</strong> el proveedor DIAN cambia su API sin aviso → capa anticorrupción aísla el cambio al adaptador. Fallo del cobro recurrente (tarjeta vencida o rechazada) → reintentos programados y aviso al cliente antes de suspender el plan.</p>
+          <h4>Validación</h4>
+          <p>Emitir una factura electrónica de prueba y confirmar su validación por la DIAN (objetivo: 100 % de facturas validadas, KPI D5). Validar que un upgrade de plan refleja el prorrateo correcto en la siguiente factura y que un cobro recurrente tokenizado se ejecuta sin intervención del cliente.</p>
+          <h4>Referencias</h4>
+          <ul><li>Restricción <a class="ref" href="requisitos.html#C-03">C-03</a> y principio P4 — <a class="ref" href="vision.html#principios">Visión</a></li><li>DIAN — habilitación como facturador electrónico / proveedores tecnológicos autorizados</li></ul>
+          <p class="adr-related"><strong>Relacionados:</strong> ADR-014, ADR-010.</p>
+        </div>
+      </details>
+
+      <details class="adr-item" id="adr-012">
+        <summary><span class="adr-num">ADR-012</span><span class="adr-title">Qué estrategia de recuperación ante desastres tiene la central</span><span class="adr-rec">Activo-pasivo warm standby</span></summary>
+        <div class="adr-body">
+          <h4>Contexto</h4>
+          <p>La central de emergencias debe sostener el SLO de QA-03 (por recorrido): emergencias 99,95 %, RTO 5-15 min y RPO 0 para pánicos e incidentes; venta y Plan Plus RTO 4 h / RPO 15 min. Restricciones verificadas: <strong>IoT Hub es de una sola región</strong> (el failover manual tarda de 10 min a 2 h y pierde los mensajes no leídos); <strong>Service Bus Geo-Replication</strong> (Premium) permite replicación síncrona con RPO 0 y promoción iniciada por el cliente. Región (S-12): primaria <strong>East US 2</strong> + DR <strong>Central US</strong>, su <strong>par oficial de Azure</strong> — habilita de forma nativa la replicación geográfica de Storage (GRS/RA-GRS), la actualización secuencial de la plataforma y la prioridad de recuperación de Microsoft ante incidentes regionales masivos. Se evaluó también <strong>South Central US</strong> como DR por una latencia estimada ligeramente menor hacia Colombia, pero se descarta por no ser el par oficial de East US 2 <code>[Validar latencia real desde Colombia]</code>.</p>
+          <h4>Opciones consideradas</h4>
+          <ol>
+            <li><strong>Activo-pasivo cold standby.</strong> Región secundaria sin recursos aprovisionados; RTO en horas-días, incompatible con QA-03.</li>
+            <li><strong>Activo-pasivo warm standby.</strong> Huella mínima en la región secundaria, con autoescalado y datos replicados de forma continua; RTO típico en minutos.</li>
+            <li><strong>Activo-activo.</strong> Ambas regiones sirven tráfico simultáneo; RTO de segundos, pero infraestructura completa duplicada.</li>
+          </ol>
+          <h4>Criterios de decisión</h4>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Criterio</th><th>Cold standby</th><th>Warm standby</th><th>Activo-activo</th></tr></thead>
+            <tbody>
+              <tr><td>Cumple RTO 5-15 min en emergencias (QA-03)</td><td>○</td><td>●</td><td>●</td></tr>
+              <tr><td>Cumple RPO 0 para incidentes</td><td>○</td><td>● (SB síncrono + Cosmos)</td><td>●</td></tr>
+              <tr><td>Costo de infraestructura en estado estable</td><td>●</td><td>◐</td><td>○</td></tr>
+              <tr><td>Complejidad operativa</td><td>●</td><td>◐</td><td>○</td></tr>
+              <tr><td>Madurez para un primer lanzamiento</td><td>●</td><td>●</td><td>◐</td></tr>
+            </tbody>
+          </table></div>
+          <h4>Decisión</h4>
+          <p><strong>Activo-pasivo warm standby</strong> en East US 2 (primaria) y Central US (secundaria), con decisiones por componente:</p>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Componente</th><th>Mecanismo en la región secundaria</th><th>RPO / RTO</th></tr></thead>
+            <tbody>
+              <tr><td>Emergency Intake API</td><td>Desplegada y activa en ambas regiones detrás de <strong>Traffic Manager</strong> (health checks); el TCU no cambia de URL</td><td>— / segundos</td></tr>
+              <tr><td>Cola de emergencias</td><td><strong>Service Bus Geo-Replication síncrona</strong>; promoción automatizada por el runbook (planificada o forzada)</td><td>0 / 5-15 min <code>[Validar en simulacro]</code></td></tr>
+              <tr><td>Ingreso durante la promoción</td><td>La réplica de Service Bus no admite lectura ni escritura hasta promoverse, así que la Intake secundaria guarda cada pánico en una <strong>cola de contingencia local</strong> (Azure Storage Queue en la región secundaria) y la <strong>drena hacia Service Bus tras la promoción</strong>, deduplicando por <code>eventId</code> <code>[Validar]</code></td><td>0 / mientras dura la promoción</td></tr>
+              <tr><td>Incidentes</td><td><strong>Cosmos DB</strong> con una sola región de escritura y consistencia <strong>Strong</strong> (RPO 0 ante caída regional), a costa de más latencia de escritura</td><td>0 / minutos</td></tr>
+              <tr><td>Dispositivos</td><td><strong>DPS con dos IoT Hubs</strong> (uno por región); los TCU se re-aprovisionan en el secundario en vez de esperar el failover de IoT Hub</td><td>Telemetría: se aceptan minutos de pérdida</td></tr>
+              <tr><td>Orquestador / despachador</td><td>Container Apps con réplicas mínimas en la secundaria; los incidentes en vuelo se reanudan desde Cosmos</td><td>— / minutos</td></tr>
+              <tr><td>Venta y Plan Plus</td><td>Backups geo-redundantes de Azure SQL y redespliegue por IaC</td><td>15 min / 4 h</td></tr>
+            </tbody>
+          </table></div>
+          <p>Durante la conmutación el pánico sigue entrando por la Intake secundaria (canal HTTPS y webhook del SMS de respaldo, ADR-003), que lo retiene en la cola de contingencia hasta que Service Bus se promueve, y la central tiene una <strong>línea de guardia</strong> telefónica. Se documenta y ensaya un runbook de conmutación. Activo-activo queda como ruta de evolución.</p>
+          <h4>Consecuencias</h4>
+          <p><strong>Positivas:</strong> cumple el SLO por recorrido (QA-03) a costo menor que activo-activo; no depende del failover de IoT Hub (de 10 min a 2 h) para recibir emergencias.</p>
+          <p><strong>Negativas:</strong> la replicación síncrona de Service Bus agrega latencia entre regiones a cada envío y depende de que ambas regiones estén sanas (si la secundaria cae, el runbook pasa a asíncrono); Strong en Cosmos agrega latencia de escritura; costo de mantener recursos replicados.</p>
+          <p><strong>Riesgo:</strong> nadie decide a tiempo el failover → promoción automatizada con umbrales y un responsable de guardia, ensayada en simulacros. Asignaciones RBAC no se replican automáticamente → incluirlas en el IaC de la región secundaria.</p>
+          <h4>Validación</h4>
+          <p>Simulacro de failover (game day): declarar indisponible la región primaria, ejecutar el runbook y medir el tiempo real de recuperación del recorrido de emergencia (5-15 min) y la pérdida de datos real (0 pánicos/incidentes perdidos).</p>
+          <h4>Referencias</h4>
+          <ul><li>Microsoft Learn — Disaster recovery plan for multi-region deployments (active-passive warm standby)</li><li>Microsoft Learn — Service Bus Geo-Replication</li><li>Microsoft Learn — IoT Hub high availability and disaster recovery</li><li>Microsoft Learn — Cosmos DB consistency levels and regional outages</li></ul>
+          <p class="adr-related"><strong>Relacionados:</strong> ADR-003, ADR-005, ADR-007.</p>
+        </div>
+      </details>
+
+      <details class="adr-item" id="adr-013">
+        <summary><span class="adr-num">ADR-013</span><span class="adr-title">Cómo entregamos la analítica del Plan Plus</span><span class="adr-rec">Dashboards propios + Power BI Embedded</span></summary>
+        <div class="adr-body">
+          <h4>Contexto</h4>
+          <p>El Plan Plus debe entregar estadísticas diarias/mensuales/anuales por camión (R-09) a ~1.500 usuarios concurrentes con p95 ≤ 3 s (QA-10). La experiencia debe sentirse parte integral del producto CCS (driver D3 — ARPU vía Plan Plus).</p>
+          <h4>Opciones consideradas</h4>
+          <ol>
+            <li><strong>Power BI Embedded.</strong> Reportes enterprise-grade incrustados, pero la experiencia la define en gran parte la herramienta, no el equipo de producto de CCS.</li>
+            <li><strong>Dashboards propios</strong> sobre las APIs de analítica (ADR-007), que leen agregados por tenant en Azure SQL alimentados por las vistas materializadas de ADX. Control total de UX, más esfuerzo inicial.</li>
+            <li><strong>Grafana gestionado.</strong> Fuerte en observabilidad técnica, pero su modelo de interacción no está pensado para un usuario de negocio final.</li>
+          </ol>
+          <h4>Criterios de decisión</h4>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Criterio</th><th>Power BI Embedded</th><th>Dashboards propios</th><th>Grafana gestionado</th></tr></thead>
+            <tbody>
+              <tr><td>Experiencia integrada en la app (UX)</td><td>◐</td><td>●</td><td>○</td></tr>
+              <tr><td>Esfuerzo de construcción</td><td>●</td><td>○</td><td>◐</td></tr>
+              <tr><td>p95 ≤ 3 s a 1.500 usuarios concurrentes (QA-10)</td><td>●</td><td>●</td><td>●</td></tr>
+              <tr><td>Reportes avanzados / exportación</td><td>●</td><td>◐</td><td>◐</td></tr>
+              <tr><td>Alineación con "el dato es un producto" (P7)</td><td>◐</td><td>●</td><td>○</td></tr>
+            </tbody>
+          </table></div>
+          <h4>Decisión</h4>
+          <p><strong>Dashboards propios</strong> sobre el Analytics Service como experiencia principal, leyendo agregados por tenant en <strong>Azure SQL</strong> (alimentado por las vistas materializadas de ADX, ADR-007) para cumplir QA-10 sin exponer ADX a 1.500 usuarios concurrentes. <strong>Power BI Embedded</strong> se mantiene como opción complementaria para reportes avanzados (exportación, análisis ad-hoc) para clientes corporativos grandes.</p>
+          <h4>Consecuencias</h4>
+          <p><strong>Positivas:</strong> la experiencia se siente parte del producto CCS, reforzando el valor percibido del Plan Plus (D3); reutiliza la inversión en vistas materializadas.</p>
+          <p><strong>Negativas:</strong> mayor esfuerzo frontend para construir y mantener visualizaciones propias; funcionalidades avanzadas de BI no están disponibles nativamente (se cubren con Power BI Embedded).</p>
+          <p><strong>Riesgo:</strong> el esfuerzo de construir visualizaciones propias retrasa el lanzamiento → priorizar primero las vistas diaria/mensual/anual de R-09, dejando analítica avanzada para una ola posterior.</p>
+          <h4>Validación</h4>
+          <p>1.500 usuarios concurrentes consultando estadísticas mensuales/anuales, midiendo p95 (≤ 3 s). Medir satisfacción de un grupo piloto comparando el dashboard propio frente a un embed de Power BI.</p>
+          <h4>Referencias</h4>
+          <ul><li>Atributo de calidad <a class="ref" href="calidad.html#QA-10">QA-10</a></li><li>Sizing — <a class="ref" href="sizing.html#plan-plus">Portal y Plan Plus</a></li></ul>
+          <p class="adr-related"><strong>Relacionados:</strong> ADR-007, ADR-009.</p>
+        </div>
+      </details>
+
+      <details class="adr-item" id="adr-014">
+        <summary><span class="adr-num">ADR-014</span><span class="adr-title">Cómo digitalizamos la venta de punta a punta</span><span class="adr-rec">Comprar KYC, riesgo y firma; construir reglas y aprobación</span></summary>
+        <div class="adr-body">
+          <h4>Contexto</h4>
+          <p>El brief pide digitalizar todo el proceso de ventas (R-06): solicitud online, verificación de <strong>identidad</strong> y de <strong>ingresos</strong>, y aprobación según "unas reglas de negocio establecidas" que no se detallan (S-11). Los contratos de <strong>más de 50 vehículos</strong> requieren la firma del Manager (R-07). El contrato debe tener validez jurídica (C-04, Ley 527 de 1999). Objetivo: contratación online en ≤ 15 min cuando la solicitud se auto-aprueba (QA-09).</p>
+          <h4>Opciones consideradas</h4>
+          <ol>
+            <li><strong>Construir KYC, scoring y firma.</strong> Control total, pero biometría con prueba de vida, acceso a centrales de riesgo y firma con validez jurídica son capacidades reguladas y especializadas.</li>
+            <li><strong>Comprar las capacidades reguladas y construir la orquestación:</strong> proveedor de KYC/biometría, consulta a centrales de riesgo y proveedor de firma electrónica, detrás de adaptadores (ACL); motor de reglas y flujo de aprobación propios.</li>
+            <li><strong>Plataforma de onboarding/originación SaaS completa.</strong> Rápida, pero las reglas de aprobación y el umbral del Manager quedan en manos del proveedor.</li>
+          </ol>
+          <h4>Criterios de decisión</h4>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Criterio</th><th>Construir todo</th><th>Comprar capacidades + construir orquestación</th><th>SaaS de originación</th></tr></thead>
+            <tbody>
+              <tr><td>Validez jurídica y cumplimiento (C-04, Ley 1581)</td><td>○</td><td>●</td><td>●</td></tr>
+              <tr><td>Reglas de aprobación parametrizables por CCS (S-11)</td><td>●</td><td>●</td><td>◐</td></tr>
+              <tr><td>Venta auto-aprobada en ≤ 15 min (QA-09)</td><td>◐</td><td>●</td><td>●</td></tr>
+              <tr><td>Time-to-market</td><td>○</td><td>●</td><td>●</td></tr>
+              <tr><td>Alineación con P4 (comprar lo no diferenciador)</td><td>○</td><td>●</td><td>◐</td></tr>
+            </tbody>
+          </table></div>
+          <h4>Decisión</h4>
+          <p><strong>Comprar</strong> KYC con biometría y prueba de vida (SDK web, ADR-010), consulta a centrales de riesgo para ingresos y score, y firma electrónica conforme a la Ley 527 <code>[Validar proveedores]</code>, cada uno detrás de su adaptador anticorrupción. <strong>Construir</strong> el Sales Service y un <strong>motor de reglas parametrizable</strong> (ingresos mínimos, score, número de vehículos, umbral de 50 configurable). El flujo de originación es una orquestación <strong>Durable</strong> (ADR-005): solicitud → KYC → riesgo → reglas → (≤ 50 vehículos: firma del cliente y alta) o (&gt; 50: tarea de aprobación con timer y escalamiento → firma electrónica del Manager → firma del cliente). El Manager y los asesores son empleados: se autentican con <strong>Entra ID workforce</strong>, no con External ID (ADR-009). Al firmarse el contrato se publica <code>ContractSigned</code> y se agenda la instalación del gateway.</p>
+          <h4>Consecuencias</h4>
+          <p><strong>Positivas:</strong> CCS controla sus reglas de crédito y el umbral del Manager sin desplegar código; las capacidades reguladas quedan con proveedores especializados; reutiliza el motor Durable de emergencias.</p>
+          <p><strong>Negativas:</strong> tres proveedores externos en la ruta de la venta (dependencia de su SLA y costo por transacción); las imágenes de documento y biometría son datos personales sensibles (Ley 1581): minimización, cifrado y retención limitada.</p>
+          <p><strong>Riesgos:</strong> un proveedor no responde → la solicitud queda en espera con timer y pasa a revisión manual, sin perder el avance. El Manager no aprueba a tiempo → recordatorios y escalamiento configurables.</p>
+          <h4>Validación</h4>
+          <p>Venta de punta a punta auto-aprobada medida en ≤ 15 min (QA-09). Solicitud de 51 vehículos que exige la firma del Manager y de 50 que no. Cambio del umbral o de una regla de ingresos sin desplegar código.</p>
+          <h4>Referencias</h4>
+          <ul><li>Ley 527 de 1999 y Decreto 2364 de 2012 (firma electrónica)</li><li>Ley 1581 de 2012 (datos personales y biométricos)</li><li>requisitos.html — R-06, R-07, R-08, S-10, S-11, C-04</li></ul>
+          <p class="adr-related"><strong>Relacionados:</strong> ADR-005, ADR-009, ADR-010, ADR-011.</p>
+        </div>
+      </details>
+
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div>© Pragma · Evaluación de arquitectura de soluciones — Proyecto CCS</div>
+  <div><a href="estado.html">Siguiente: Estado del proyecto →</a></div>
+</footer>
+
+<script src="vendor/mermaid.min.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

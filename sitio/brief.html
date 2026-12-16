@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Brief del reto · CCS Arquitectura</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<header class="site-header">
+  <a class="brand" href="index.html"><span class="dot"></span> Pragma · Arquitectura CCS</a>
+  <button class="nav-toggle" aria-label="Abrir menú">&#9776;</button>
+  <nav class="main-nav">
+    <a href="index.html">Inicio</a>
+    <div class="nav-group">
+      <button class="nav-group-label active" type="button">Negocio <span class="caret">▾</span></button>
+      <div class="nav-dropdown">
+        <a href="brief.html" class="active">Brief</a>
+        <a href="requisitos.html">Requisitos</a>
+        <a href="vision.html">Visión</a>
+        <a href="metodologia.html">Metodología</a>
+      </div>
+    </div>
+    <div class="nav-group">
+      <button class="nav-group-label" type="button">Arquitectura <span class="caret">▾</span></button>
+      <div class="nav-dropdown">
+        <a href="c4.html">C4</a>
+        <a href="secuencia.html">Secuencia</a>
+        <a href="despliegue.html">Despliegue</a>
+        <a href="calidad.html">Calidad</a>
+        <a href="sizing.html">Sizing</a>
+      </div>
+    </div>
+    <div class="nav-group">
+      <button class="nav-group-label" type="button">Decisiones <span class="caret">▾</span></button>
+      <div class="nav-dropdown">
+        <a href="adrs.html">ADRs</a>
+        <a href="arc42.html">arc42</a>
+        <a href="trazabilidad.html">Trazabilidad</a>
+      </div>
+    </div>
+    <div class="nav-group">
+      <button class="nav-group-label" type="button">Entrega <span class="caret">▾</span></button>
+      <div class="nav-dropdown">
+        <a href="roadmap.html">Roadmap</a>
+        <a href="guion.html">Guion</a>
+        <a href="presentacion.html">Presentación</a>
+      </div>
+    </div>
+    <div class="nav-group">
+      <button class="nav-group-label" type="button">Más <span class="caret">▾</span></button>
+      <div class="nav-dropdown">
+        <a href="conceptos-clave.html">Conceptos clave</a>
+        <a href="estado.html">Estado</a>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<div class="page-banner">
+  <div class="section-inner">
+    <div class="crumb"><a href="index.html">Inicio</a> / Brief del reto</div>
+    <h1>Brief del reto — Assessment de arquitectura de soluciones</h1>
+    <p>
+      Enunciado original de CCS (§1–§4) y su lectura arquitectónica (§5). Es el eje del sitio: cada
+      requerimiento, supuesto, cifra y decisión de las demás páginas remite a una frase de este brief.
+    </p>
+  </div>
+</div>
+
+<section class="section bg-white">
+  <div class="section-inner">
+    <p class="legend">
+      Las marcas <a class="ref" href="requisitos.html#R-01">R-xx</a> se agregaron al texto original para enlazar cada frase
+      con su requerimiento. El texto del enunciado no se modifica.
+    </p>
+
+    <h3 class="subsection-title" id="objetivo">1 · Objetivo</h3>
+    <p>Diseñar un modelo de arquitectura de solución para un sistema propuesto.</p>
+
+    <h3 class="subsection-title" id="contexto">2 · Contexto</h3>
+    <p>
+      CCS es la Compañía Colombiana de Seguimiento de Vehículos, se encarga del monitoreo y
+      seguimiento de vehículos de carga. CCS instala sensores en camiones de carga, de forma que
+      es posible en todo momento conocer la localización, velocidad, dirección, estado de la carga,
+      temperatura de la carga, detenciones planeadas y no planeadas y accidentes que pueda tener
+      cada camión. <a class="ref" href="requisitos.html#R-04">R-04</a> Igualmente, cada vehículo tiene una cámara interna que graba todo lo que ocurre
+      al interior de la cabina y una cámara que graba todo el recorrido del camión. <a class="ref" href="requisitos.html#R-05">R-05</a> Finalmente, cada
+      camión cuenta con un botón de pánico en caso de que se presente una emergencia. <a class="ref" href="requisitos.html#R-13">R-13</a>
+    </p>
+    <p>
+      CCS tiene una central en la que se consolidan todas las señales provenientes de los camiones.
+      En esta central se analizan todos los estados recibidos y, en caso de detectar una situación
+      anómala o recibir una señal de emergencia, se informa tanto a las autoridades respectivas,
+      como a organismos de socorro e interesados (propietario del camión). <a class="ref" href="requisitos.html#R-02">R-02</a>
+    </p>
+    <p>
+      CCS actualmente tiene un proceso de ventas en el que requiere que un cliente vaya a una
+      oficina, haga la solicitud para contratar la instalación de sensores para una serie de vehículos.
+      En el proceso de venta se revisa la identidad del usuario y los ingresos de la persona o
+      empresa que va a contratar los sensores para sus vehículos y, de acuerdo con unas reglas de
+      negocio establecidas en la empresa, se da o no la autorización del contrato. <a class="ref" href="requisitos.html#R-06">R-06</a> Cuando el contrato
+      contempla la autorización de más de 50 vehículos se requiere la firma del Manager. <a class="ref" href="requisitos.html#R-07">R-07</a>
+    </p>
+    <p>
+      Por otro lado, los clientes están pidiendo un servicio que les permita visualizar las estadísticas
+      de localización, distancia de los recorridos, tiempo de movimiento de cada camión diario,
+      mensual y anual, <a class="ref" href="requisitos.html#R-09">R-09</a> esto debido a que actualmente el sistema solo es utilizado para enviar alertas
+      en casos específicos. Por esta razón el manager de la compañía quiere crear un servicio
+      Plus para los clientes con el que les pueda entregar las funcionalidades que están solicitando y
+      que adicionalmente contemple un módulo de administración en el que el cliente pueda modificar el
+      tipo de alertas que le gustaría recibir y en qué correos o dispositivos le gustaría recibirlas, <a class="ref" href="requisitos.html#R-10">R-10</a> un
+      módulo financiero en donde pueda recibir todas las facturas y hacer los pagos mensuales, <a class="ref" href="requisitos.html#R-11">R-11</a> y un
+      módulo en el que pueda crear y modificar los usuarios que tendrían acceso al sistema con
+      diferentes roles (administración, visualización, compra y aprobación de nuevos productos o planes). <a class="ref" href="requisitos.html#R-12">R-12</a>
+    </p>
+
+    <h3 class="subsection-title" id="reto">3 · Reto</h3>
+    <p>
+      Diseñar la arquitectura de la central de CCS, para garantizar que se pueden manejar señales de
+      emergencia y tomar las acciones correspondientes de forma rápida. Ante una señal de
+      emergencia se debe poder ejecutar todas las acciones programadas ante un tipo de
+      emergencia en el menor tiempo posible. <a class="ref" href="requisitos.html#R-01">R-01</a> Adicionalmente, se deben poder procesar hasta 5.000
+      señales por segundo, hasta por periodos de 5 minutos. <a class="ref" href="requisitos.html#R-03">R-03</a> Por otro lado, se requiere digitalizar de
+      la mejor manera posible todo el proceso de ventas para que el usuario final pueda llevarlo a cabo
+      de manera online, por ejemplo a través de una aplicación móvil o un portal responsive, <a class="ref" href="requisitos.html#R-08">R-08</a> y diseñar
+      un aplicativo que permita entregar todas las funcionalidades del Plan Plus que el manager
+      quiere entregar. <a class="ref" href="requisitos.html#R-09">R-09…R-12</a>
+    </p>
+
+    <h3 class="subsection-title" id="tener-presente">4 · Tener presente</h3>
+    <ul>
+      <li>Este proceso es agnóstico a la tecnología y puedes elegir la que consideres más adecuada para este reto; de igual manera puedes asumir lo que consideres necesario y comentarlo en tu arquitectura. <a class="ref" href="requisitos.html#C-01">C-01</a> <a class="ref" href="requisitos.html#supuestos">S-xx</a></li>
+      <li>Enfócate en resolver este reto con lo que más conoces y presentarlo de manera adecuada, teniendo en cuenta que tus stakeholders serán un CEO y un Arquitecto de Soluciones. <a class="ref" href="requisitos.html#S-14">S-14</a></li>
+      <li>Puedes usar las herramientas que conoces para diseñar arquitectura, y realizar la exposición desde una presentación o un documento en el formato que uses para comunicar los diseños de arquitectura.</li>
+      <li>Para la entrevista técnica es obligatorio llegar con el diseño de la arquitectura y exponerlo; para realizar la exposición tendrás 50 minutos.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="section bg-light" id="lectura">
+  <div class="section-inner">
+    <div class="section-kicker">§5 · Lectura arquitectónica</div>
+    <h2 class="section-title">Del brief a la arquitectura</h2>
+    <p class="section-lead">
+      El reto (§3) pide tres entregables. Todo el diseño se organiza alrededor de ellos y cada uno se
+      puede seguir desde la frase del brief hasta la decisión que lo resuelve.
+    </p>
+
+    <div class="cards-grid">
+      <div class="card">
+        <span class="icon">🚨</span>
+        <h4>1 · Central de emergencias</h4>
+        <p>Manejar señales de emergencia, ejecutar las acciones programadas por tipo en el menor tiempo posible y procesar hasta 5.000 señales/s durante 5 min.</p>
+        <p class="trace">
+          <a class="ref" href="requisitos.html#R-01">R-01</a> <a class="ref" href="requisitos.html#R-02">R-02</a> <a class="ref" href="requisitos.html#R-03">R-03</a>
+          <a class="ref" href="requisitos.html#R-04">R-04</a> <a class="ref" href="requisitos.html#R-05">R-05</a> <a class="ref" href="requisitos.html#R-13">R-13</a><br />
+          Se responde en: <a href="vision.html#vs-1">VS-1</a> · <a href="sizing.html">Sizing</a> · <a href="calidad.html">QA-01/02/05</a> · <a href="adrs.html#adr-003">ADR-002 a 008, 012</a>
+        </p>
+      </div>
+      <div class="card">
+        <span class="icon">💳</span>
+        <h4>2 · Venta 100 % digital</h4>
+        <p>Llevar online la solicitud, la verificación de identidad e ingresos, las reglas de autorización y la firma del Manager para más de 50 vehículos.</p>
+        <p class="trace">
+          <a class="ref" href="requisitos.html#R-06">R-06</a> <a class="ref" href="requisitos.html#R-07">R-07</a> <a class="ref" href="requisitos.html#R-08">R-08</a><br />
+          Se responde en: <a href="vision.html#vs-2">VS-2</a> · <a href="calidad.html#QA-09">QA-09</a> · <a href="adrs.html#adr-014">ADR-014</a> · <a href="adrs.html#adr-010">ADR-009, 010, 011</a>
+        </p>
+      </div>
+      <div class="card">
+        <span class="icon">📊</span>
+        <h4>3 · Aplicativo Plan Plus</h4>
+        <p>Estadísticas diarias, mensuales y anuales por camión, más los módulos de administración de alertas, financiero y de usuarios y roles.</p>
+        <p class="trace">
+          <a class="ref" href="requisitos.html#R-09">R-09</a> <a class="ref" href="requisitos.html#R-10">R-10</a> <a class="ref" href="requisitos.html#R-11">R-11</a> <a class="ref" href="requisitos.html#R-12">R-12</a><br />
+          Se responde en: <a href="vision.html#vs-3">VS-3</a> · <a href="calidad.html">QA-10/14</a> · <a href="adrs.html#adr-013">ADR-007, 009, 010, 011, 013</a>
+        </p>
+      </div>
+    </div>
+
+    <h3 class="subsection-title" id="trazabilidad">Frase del brief → interpretación → dónde se resuelve</h3>
+    <p class="legend">
+      Origen de la interpretación: <span class="tag tag-req">Req</span> literal del brief ·
+      <span class="tag tag-inf">Inferido</span> se deduce del brief o de la regulación colombiana ·
+      <span class="tag tag-sup">Supuesto</span> lo asume el arquitecto (§4 lo permite) y debe validarse con CCS.
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Lo que dice el brief</th><th>ID</th><th>Cómo se interpreta</th><th>Dónde se resuelve</th></tr></thead>
+        <tbody>
+          <tr><td>"ejecutar todas las acciones programadas ante un tipo de emergencia en el menor tiempo posible" (§3)</td><td><a class="ref" href="requisitos.html#R-01">R-01</a> <a class="ref" href="requisitos.html#R-13">R-13</a></td><td><span class="tag tag-inf">Inferido</span> "Menor tiempo posible" no es verificable: se fija p99 ≤ 3 s de señal a playbook iniciado. Las acciones programadas son playbooks por tipo, ejecutados en paralelo, en un carril aislado de la telemetría masiva.</td><td><a href="calidad.html#QA-01">QA-01</a> · <a href="adrs.html#adr-003">ADR-003</a> · <a href="adrs.html#adr-005">ADR-005</a></td></tr>
+          <tr><td>"procesar hasta 5.000 señales por segundo, hasta por periodos de 5 minutos" (§3)</td><td><a class="ref" href="requisitos.html#R-03">R-03</a></td><td><span class="tag tag-req">Req</span> Es la única cifra de carga del brief. <span class="tag tag-sup">Supuesto</span> Se diseña para 10.000/s (holgura 2x) y para no perder señales en el pico.</td><td><a href="sizing.html#telemetria">Sizing</a> · <a href="calidad.html#QA-02">QA-02</a> · <a href="adrs.html#adr-002">ADR-002</a></td></tr>
+          <tr><td>"se informa tanto a las autoridades respectivas, como a organismos de socorro e interesados (propietario)" (§2)</td><td><a class="ref" href="requisitos.html#R-02">R-02</a></td><td><span class="tag tag-sup">Supuesto</span> Las autoridades no exponen una API única: canales mixtos (API, voz automatizada, SMS) y escalamiento a operador.</td><td><a href="vision.html#vs-1">VS-1</a> · <a href="requisitos.html#S-09">S-09</a> · <a href="adrs.html#adr-005">ADR-005</a></td></tr>
+          <tr><td>"localización, velocidad, dirección, estado de la carga, temperatura, detenciones … y accidentes" (§2)</td><td><a class="ref" href="requisitos.html#R-04">R-04</a></td><td><span class="tag tag-sup">Supuesto</span> Un mensaje de ~1 KB cada 10 s por camión en movimiento; las anomalías se detectan en streaming (≤ 15 s).</td><td><a href="sizing.html#telemetria">Sizing</a> · <a href="calidad.html#QA-04">QA-04</a> · <a href="adrs.html#adr-004">ADR-004</a></td></tr>
+          <tr><td>"una cámara interna que graba todo lo que ocurre al interior de la cabina y una cámara que graba todo el recorrido" (§2)</td><td><a class="ref" href="requisitos.html#R-05">R-05</a></td><td><span class="tag tag-inf">Inferido</span> Grabar todo no implica transmitir todo: se graba en el DVR a bordo y a la nube suben clips por evento y video en vivo solo en incidentes. El video de cabina es dato personal (Ley 1581).</td><td><a href="sizing.html#video">Sizing (video)</a> · <a href="calidad.html#QA-07">QA-07</a> · <a href="adrs.html#adr-008">ADR-008</a></td></tr>
+          <tr><td>"se revisa la identidad del usuario y los ingresos … de acuerdo con unas reglas de negocio" (§2)</td><td><a class="ref" href="requisitos.html#R-06">R-06</a></td>          <td><span class="tag tag-sup">Supuesto</span> KYC con biometría y centrales de riesgo se contratan a proveedores; las reglas se parametrizan en un motor de reglas.</td><td><a href="vision.html#vs-2">VS-2</a> · <a href="adrs.html#adr-014">ADR-014</a></td></tr>
+                    <tr><td>"más de 50 vehículos se requiere la firma del Manager" (§2)</td><td><a class="ref" href="requisitos.html#R-07">R-07</a></td><td><span class="tag tag-req">Req</span> Literal: más de 50 (51 o más). <span class="tag tag-inf">Inferido</span> Firma electrónica con validez jurídica (Ley 527) y umbral configurable.</td><td><a href="vision.html#vs-2">VS-2</a> · <a href="requisitos.html#S-11">S-11</a> · <a href="adrs.html#adr-014">ADR-014</a></td></tr>
+                    <tr><td>"por ejemplo a través de una aplicación móvil o un portal responsive" (§3)</td><td><a class="ref" href="requisitos.html#R-08">R-08</a></td><td><span class="tag tag-inf">Inferido</span> El brief da un ejemplo, no una restricción: el MVP es un portal responsive/PWA sobre una sola API de negocio; la app multiplataforma queda como evolución.</td><td><a href="adrs.html#adr-010">ADR-010</a></td></tr>
+          <tr><td>"estadísticas de localización, distancia de los recorridos, tiempo de movimiento … diario, mensual y anual" (§2)</td><td><a class="ref" href="requisitos.html#R-09">R-09</a></td><td><span class="tag tag-inf">Inferido</span> El comparativo anual exige 13 meses de histórico; se sirven agregados precalculados, no telemetría cruda.</td><td><a href="calidad.html#QA-10">QA-10</a> · <a href="adrs.html#adr-007">ADR-007</a> · <a href="adrs.html#adr-013">ADR-013</a></td></tr>
+          <tr><td>"modificar el tipo de alertas … y en qué correos o dispositivos" (§2)</td><td><a class="ref" href="requisitos.html#R-10">R-10</a></td><td><span class="tag tag-req">Req</span> Preferencias por cliente que alimentan Notificaciones y los umbrales de Detección.</td><td><a href="vision.html#vs-3">VS-3</a> · <a href="vision.html#ddd">Mapa DDD</a></td></tr>
+          <tr><td>"recibir todas las facturas y hacer los pagos mensuales" (§2)</td><td><a class="ref" href="requisitos.html#R-11">R-11</a></td><td><span class="tag tag-inf">Inferido</span> Suscripción mensual con facturación electrónica validada por la DIAN y pasarela de pagos comprada.</td><td><a href="adrs.html#adr-011">ADR-011</a></td></tr>
+          <tr><td>"diferentes roles (administración, visualización, compra y aprobación de nuevos productos o planes)" (§2)</td><td><a class="ref" href="requisitos.html#R-12">R-12</a></td><td><span class="tag tag-inf">Inferido</span> Tres roles (Administrador, Visualización, Compra y aprobación) acotados por cliente, con aislamiento estricto entre clientes.</td><td><a href="vision.html#roles">Roles Plan Plus</a> · <a href="calidad.html#QA-14">QA-14</a> · <a href="adrs.html#adr-009">ADR-009</a></td></tr>
+          <tr><td>"agnóstico a la tecnología … resolver este reto con lo que más conoces" (§4)</td><td><a class="ref" href="requisitos.html#C-01">C-01</a></td><td><span class="tag tag-sup">Supuesto</span> Se elige Azure porque es el stack que el equipo domina (S-14): es una decisión propia, el brief no impone nube.</td><td><a href="adrs.html#adr-001">ADR-001</a></td></tr>
+          <tr><td>"tus stakeholders serán un CEO y un Arquitecto de Soluciones" · "50 minutos" (§4)</td><td>—</td><td><span class="tag tag-req">Req</span> Dos niveles de lectura: el CEO ve el porqué, el valor y los KPI; el arquitecto ve los atributos de calidad, el sizing y las decisiones.</td><td>CEO: <a href="vision.html">Visión</a> · Arquitecto: <a href="c4.html">C4</a>, <a href="calidad.html">Calidad</a>, <a href="sizing.html">Sizing</a>, <a href="adrs.html">ADRs</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout">
+      <strong>Lo que el brief no dice</strong> (tamaño de la flota, frecuencia de envío, volumen de clientes, región, retención)
+      se declara como supuesto explícito en <a href="requisitos.html#supuestos">Requerimientos y supuestos</a>.
+      Si un supuesto cambia, cambian las cifras del <a href="sizing.html">Sizing</a>, no la arquitectura.
+    </div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div>© Pragma · Evaluación de arquitectura de soluciones — Proyecto CCS</div>
+  <div><a href="requisitos.html">Siguiente: Requerimientos y supuestos →</a></div>
+</footer>
+
+</body>
+</html>
